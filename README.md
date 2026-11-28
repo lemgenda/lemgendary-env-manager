@@ -381,6 +381,9 @@ duplicate. Run `lem-env validate` to check.
 
 ### v16.9.97 - Resilient Sidecar Probing & GUI Screenshot Spec Alignment
 
+- **Sidecar Cold-Start Timeout (`env_manager/service_manager.py`)**:
+  - Raised `STARTUP_TIMEOUT_S` from `20.0s` to `60.0s` so cold PyTorch/CUDA
+    sidecar startups on Windows are not killed before `/api/health`.
 - **Line-Length Guard SSOT Consolidation (`tools/`, `env_manager/hooks.py`,
   `env_manager/line_length.py`)**:
   - Relocated workspace `tools/check_line_lengths.py`, `fix_line_lengths.py`,

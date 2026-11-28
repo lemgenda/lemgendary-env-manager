@@ -30,8 +30,8 @@ from env_manager.workspace import workspace_root
 
 _log = get_logger(__name__)
 
-STARTUP_TIMEOUT_S = 20.0
-"""Seconds a sidecar may take to report healthy; PyTorch/CUDA suites need most of it."""
+STARTUP_TIMEOUT_S = 60.0
+"""Seconds a sidecar may take to report healthy; cold PyTorch/CUDA imports can exceed 20s."""
 
 
 def _name(svc: Service) -> str:
