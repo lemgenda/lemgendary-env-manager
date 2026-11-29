@@ -381,6 +381,16 @@ duplicate. Run `lem-env validate` to check.
 
 ### v16.9.97 - Resilient Sidecar Probing & GUI Screenshot Spec Alignment
 
+- **Strict Manifest Allowlist & Backup Restore
+  (`env_manager/api/routes_manifests.py`,
+  `tests/test_manifest_editor_targets.py`)**:
+  - Restricted `manifest_targets()` strictly to the 5 YAML configuration
+    files (`unified_data.yaml`, `datasets-presets.yaml`,
+    `unified_models_v2.yaml`, `config.yaml`, `presets.yaml`), excluding
+    `requirements-*.txt`, `package.json`, and `runtime_env.yaml` from all GUI
+    manifest routes.
+  - Added `.bak` backup reporting (`has_backup`), emoji/absolute-path
+    validation, atomic `.bak` writes, and `POST /api/manifests/restore-backup`.
 - **Sidecar Cold-Start Timeout (`env_manager/service_manager.py`)**:
   - Raised `STARTUP_TIMEOUT_S` from `20.0s` to `60.0s` so cold PyTorch/CUDA
     sidecar startups on Windows are not killed before `/api/health`.

@@ -405,7 +405,7 @@
     "/api/manifests/registry": {
       "get": {
         "summary": "Get Manifest Registry",
-        "description": "List all manageable ecosystem manifests, locations, and formats.",
+        "description": "List all GUI-editable YAML manifests, locations, and backup availability.",
         "operationId": "get_manifest_registry_api_manifests_registry_get",
         "responses": {
           "200": {
@@ -422,7 +422,7 @@
     "/api/manifests/read": {
       "get": {
         "summary": "Read Manifest",
-        "description": "Read full text content of a registered manifest.",
+        "description": "Read full text content of a permitted YAML manifest.",
         "operationId": "read_manifest_api_manifests_read_get",
         "parameters": [
           {
@@ -462,7 +462,7 @@
     "/api/manifests/validate": {
       "post": {
         "summary": "Validate Manifest Content",
-        "description": "Validate syntax for YAML, JSON, or text manifest content.",
+        "description": "Validate YAML syntax, root mapping, zero-emoji, and relative-path rules.",
         "operationId": "validate_manifest_content_api_manifests_validate_post",
         "requestBody": {
           "content": {
@@ -499,13 +499,50 @@
     "/api/manifests/save": {
       "post": {
         "summary": "Save Manifest Content",
-        "description": "Validate, back up and write manifest content to disk.\n\nSaving a central manifest copies it into its project right away\n(``sync_all_manifests``); the sync results are returned as ``sync``.",
+        "description": "Validate, back up and atomically write YAML manifest content to disk.",
         "operationId": "save_manifest_content_api_manifests_save_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ManifestSaveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/manifests/restore-backup": {
+      "post": {
+        "summary": "Restore Manifest Backup",
+        "description": "Validate and restore the .bak snapshot for a permitted YAML manifest.",
+        "operationId": "restore_manifest_backup_api_manifests_restore_backup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManifestRestoreRequest"
               }
             }
           },
@@ -1312,6 +1349,20 @@
         ],
         "title": "KaggleSettings",
         "description": "Kaggle facts shared by every project."
+      },
+      "ManifestRestoreRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ManifestRestoreRequest",
+        "description": "Body of ``POST /api/manifests/restore-backup``."
       },
       "ManifestSaveRequest": {
         "properties": {

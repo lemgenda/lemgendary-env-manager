@@ -1,42 +1,83 @@
-"""The manifest editor edits the central SSOT files and syncs after a save (audit GUI-3)."""
+"""The GUI manifest editor exposes only the 5 permitted service YAML files."""
 
 import asyncio
+from http import HTTPStatus
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+from fastapi import HTTPException
+
 from env_manager.api import routes_manifests
-from env_manager.api.routes_manifests import ManifestSaveRequest, manifest_targets
-from env_manager.ecosystem import ecosystem
+from env_manager.api.routes_manifests import (
+    ManifestRestoreRequest,
+    ManifestSaveRequest,
+    manifest_targets,
+)
+
+EXPECTED_NAMES = {
+    "unified_data.yaml",
+    "datasets-presets.yaml",
+    "unified_models_v2.yaml",
+    "config.yaml",
+    "presets.yaml",
+}
 
 
-def test_dependency_manifests_point_at_the_central_files(fake_workspace: Path) -> None:
-    """Python and npm manifests resolve into ``<env-manager>/requirements/``."""
-    central = fake_workspace / ecosystem().self_folder() / "requirements"
-    dependency_targets = [t for t in manifest_targets() if t.central]
-    assert dependency_targets
-    for target in dependency_targets:
-        assert target.path_in(fake_workspace).parent == central, target.name
-    assert all(not t.central for t in manifest_targets() if t.format == "yaml")
+def test_manifest_targets_exclude_requirements_and_runtime_env() -> None:
+    """Only the 5 permitted service YAML manifests are exposed to the GUI."""
+    names = {t.name for t in manifest_targets()}
+    assert names == EXPECTED_NAMES
+    assert "runtime_env.yaml" not in names
+    assert "package.json" not in names
+    assert not any(n.endswith(".txt") for n in names)
+    assert all(not t.central for t in manifest_targets())
 
 
-def test_saving_a_central_manifest_syncs_the_projects(fake_workspace: Path) -> None:
-    """A central save is followed by ``sync_all_manifests``; its results are returned."""
-    target = next(t for t in manifest_targets() if t.central and t.format == "text")
-    request = ManifestSaveRequest(name=target.name, content="rich>=13.0.0\n")
-    with patch.object(routes_manifests, "sync_all_manifests",
-                      return_value={target.project: (True, "synced")}) as sync:
-        response = asyncio.run(routes_manifests.save_manifest_content(request))
-    sync.assert_called_once_with()
-    assert response["sync"] == {target.project: {"success": True, "message": "synced"}}
-    assert target.path_in(fake_workspace).read_text(encoding="utf-8") == "rich>=13.0.0\n"
+@pytest.mark.parametrize(
+    "forbidden",
+    ["runtime_env.yaml", "requirements-training.txt", "package.json"],
+)
+def test_forbidden_manifests_rejected_with_404(fake_workspace: Path, forbidden: str) -> None:
+    """Reading, saving, or restoring forbidden manifests returns 404."""
+    del fake_workspace
+    with pytest.raises(HTTPException) as read_exc:
+        asyncio.run(routes_manifests.read_manifest(name=forbidden))
+    assert read_exc.value.status_code == HTTPStatus.NOT_FOUND
+
+    with pytest.raises(HTTPException) as save_exc:
+        asyncio.run(
+            routes_manifests.save_manifest_content(
+                ManifestSaveRequest(name=forbidden, content="key: value\n")
+            )
+        )
+    assert save_exc.value.status_code == HTTPStatus.NOT_FOUND
+
+    with pytest.raises(HTTPException) as restore_exc:
+        asyncio.run(
+            routes_manifests.restore_manifest_backup(
+                ManifestRestoreRequest(name=forbidden)
+            )
+        )
+    assert restore_exc.value.status_code == HTTPStatus.NOT_FOUND
 
 
-def test_saving_a_service_registry_does_not_sync(fake_workspace: Path) -> None:
-    """Project-owned YAML registries are written in place with no manifest sync."""
-    target = next(t for t in manifest_targets() if not t.central)
-    target.path_in(fake_workspace).parent.mkdir(parents=True, exist_ok=True)
-    request = ManifestSaveRequest(name=target.name, content="key: value\n")
+def test_saving_service_registry_creates_backup_and_restores(fake_workspace: Path) -> None:
+    """Saving creates a .bak snapshot, never triggers requirements sync, and restores cleanly."""
+    target = next(t for t in manifest_targets() if t.name == "config.yaml")
+    target_path = target.path_in(fake_workspace)
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    target_path.write_text("original: true\n", encoding="utf-8")
+
+    request = ManifestSaveRequest(name=target.name, content="updated: true\n")
     with patch.object(routes_manifests, "sync_all_manifests") as sync:
         response = asyncio.run(routes_manifests.save_manifest_content(request))
     sync.assert_not_called()
-    assert "sync" not in response
+    assert response["has_backup"] is True
+    assert target_path.read_text(encoding="utf-8") == "updated: true\n"
+
+    restored = asyncio.run(
+        routes_manifests.restore_manifest_backup(ManifestRestoreRequest(name=target.name))
+    )
+    assert restored["status"] == "restored"
+    assert target_path.read_text(encoding="utf-8") == "original: true\n"

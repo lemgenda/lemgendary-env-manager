@@ -1983,5 +1983,192 @@
       1440,
       900
     ]
+  },
+  {
+    "filename": "gui_registry_datasets.png",
+    "title": "Registry & Config Studio: Datasets (unified_data.yaml)",
+    "tab_id": "tab-registry",
+    "callouts": [
+      {
+        "number": 1,
+        "selector": "#registry-tab-datasets",
+        "label": "Datasets Sub-Tab",
+        "description": "Structured unified_data.yaml editor"
+      },
+      {
+        "number": 2,
+        "selector": "#ds-reg-search",
+        "label": "Filter Datasets",
+        "description": "Search registered dataset keys, names, and tasks"
+      },
+      {
+        "number": 3,
+        "selector": ".registry-master-pane",
+        "label": "Dataset Catalog List",
+        "description": "Select existing entries, clone, or create from template"
+      },
+      {
+        "number": 4,
+        "selector": ".registry-detail-pane",
+        "label": "Dataset Form Editor",
+        "description": "Required fields, source refs, and non-destructive link probing"
+      },
+      {
+        "number": 5,
+        "selector": ".registry-action-bar",
+        "label": "Validate & Save",
+        "description": "Schema validation, YAML preview, and comment-preserving save"
+      }
+    ],
+    "setup_steps": [],
+    "clip_selector": ".registry-studio",
+    "viewport": [
+      1440,
+      1100
+    ]
+  },
+  {
+    "filename": "gui_registry_models.png",
+    "title": "Registry & Config Studio: Models (unified_models_v2.yaml)",
+    "tab_id": "tab-registry",
+    "callouts": [
+      {
+        "number": 1,
+        "selector": "#registry-tab-models",
+        "label": "Models Sub-Tab",
+        "description": "Structured unified_models_v2.yaml editor"
+      },
+      {
+        "number": 2,
+        "selector": "#mod-reg-search",
+        "label": "Filter Models",
+        "description": "Search registered model keys, categories, and architectures"
+      },
+      {
+        "number": 3,
+        "selector": ".registry-detail-pane",
+        "label": "Model Form & Dry-Run",
+        "description": "Dynamic kwargs, 7-point dataset compatibility, and meta-device dry-run"
+      },
+      {
+        "number": 4,
+        "selector": ".registry-action-bar",
+        "label": "Dry-Run & Save",
+        "description": "Run zero-VRAM compatibility check and persist with .bak backup"
+      }
+    ],
+    "setup_steps": [
+      {
+        "action": "click",
+        "selector": "#registry-tab-models"
+      }
+    ],
+    "clip_selector": ".registry-studio",
+    "viewport": [
+      1440,
+      1100
+    ]
+  },
+  {
+    "filename": "gui_registry_suite_config.png",
+    "title": "Registry & Config Studio: Training Config (config.yaml)",
+    "tab_id": "tab-registry",
+    "callouts": [
+      {
+        "number": 1,
+        "selector": "#registry-tab-suite-config",
+        "label": "Training Config Sub-Tab",
+        "description": "Global Training Suite config.yaml editor"
+      },
+      {
+        "number": 2,
+        "selector": ".registry-studio",
+        "label": "Suite Config Workspace",
+        "description": "Comment-preserving scalar fields for hardware, VRAM governor, and Kaggle session guard"
+      }
+    ],
+    "setup_steps": [
+      {
+        "action": "click",
+        "selector": "#registry-tab-suite-config"
+      }
+    ],
+    "clip_selector": ".registry-studio",
+    "viewport": [
+      1440,
+      1100
+    ]
+  },
+  {
+    "filename": "gui_registry_presets.png",
+    "title": "Registry & Config Studio: Presets (presets.yaml)",
+    "tab_id": "tab-registry",
+    "callouts": [
+      {
+        "number": 1,
+        "selector": "#registry-tab-presets",
+        "label": "Presets Sub-Tab",
+        "description": "Unified editor for Dataset Compiler and Training Suite presets.yaml"
+      },
+      {
+        "number": 2,
+        "selector": ".registry-detail-pane",
+        "label": "Preset Form Card",
+        "description": "Edit preset parameters and protect default_preset from deletion"
+      },
+      {
+        "number": 3,
+        "selector": ".registry-action-bar",
+        "label": "Save Preset",
+        "description": "Validate and write preset changes with .bak backup"
+      }
+    ],
+    "setup_steps": [
+      {
+        "action": "click",
+        "selector": "#registry-tab-presets"
+      }
+    ],
+    "clip_selector": ".registry-studio",
+    "viewport": [
+      1440,
+      1100
+    ]
+  },
+  {
+    "filename": "gui_registry_raw_yaml.png",
+    "title": "Registry & Config Studio: Raw YAML & Diff",
+    "tab_id": "tab-registry",
+    "callouts": [
+      {
+        "number": 1,
+        "selector": "#registry-tab-raw-yaml",
+        "label": "Raw YAML & Diff Sub-Tab",
+        "description": "Direct YAML inspection for the 5 permitted configuration files"
+      },
+      {
+        "number": 2,
+        "selector": "#manifest-select",
+        "label": "Target Manifest Selector",
+        "description": "Strict 5-YAML allowlist (requirements* and runtime_env.yaml excluded)"
+      },
+      {
+        "number": 3,
+        "selector": ".editor-actions",
+        "label": "Validate, Diff & Restore",
+        "description": "Syntax check, diff preview, atomic save, and .bak snapshot restore"
+      }
+    ],
+    "setup_steps": [
+      {
+        "action": "click",
+        "selector": "#registry-tab-raw-yaml"
+      }
+    ],
+    "clip_selector": ".registry-studio",
+    "viewport": [
+      1440,
+      1100
+    ]
   }
 ]

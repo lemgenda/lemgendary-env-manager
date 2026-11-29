@@ -1,10 +1,10 @@
 """Manifest routes: list, sync, read, validate and save the ecosystem manifests."""
 
 import asyncio
-import json
+import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 import yaml
 from fastapi import (
@@ -15,7 +15,7 @@ from fastapi import (
 from pydantic import BaseModel
 
 from env_manager._logging import get_logger
-from env_manager.ecosystem import SELF_SERVICE_ID, ecosystem
+from env_manager.ecosystem import ecosystem
 from env_manager.requirements_manager import sync_all_manifests
 from env_manager.workspace import ENV_MANAGER_DIR, workspace_root
 
@@ -56,6 +56,51 @@ class ManifestSaveRequest(BaseModel):
     content: str
 
 
+class ManifestRestoreRequest(BaseModel):
+    """Body of ``POST /api/manifests/restore-backup``."""
+    name: str
+
+
+_EMOJI_RE = re.compile(
+    "["
+    "\U0001f300-\U0001faff"
+    "\U00002700-\U000027bf"
+    "\U0001f000-\U0001f02f"
+    "\U0001f0a0-\U0001f0ff"
+    "]",
+    flags=re.UNICODE,
+)
+_ABS_PATH_RE = re.compile(
+    r"(?:^|[\s'\"])(?:[A-Za-z]:[/\\]|/(?:home|Users|root|var|opt|etc)/|file:///)",
+    flags=re.MULTILINE,
+)
+
+
+def _validate_yaml_payload(content: str) -> str | None:
+    """Validate YAML syntax, mapping root, zero emojis, and relative-only paths."""
+    try:
+        parsed = yaml.safe_load(content)
+    except yaml.YAMLError as exc:
+        return f"YAML syntax error: {exc}"
+    if not isinstance(parsed, dict):
+        return f"Root YAML document must be a mapping, got {type(parsed).__name__}"
+    if _EMOJI_RE.search(content):
+        return "Manifest content must not contain emojis."
+    if _ABS_PATH_RE.search(content):
+        return "Manifest content must not contain absolute filesystem paths."
+    return None
+
+
+def _atomic_write_with_backup(target_path: Path, content: str) -> None:
+    """Create a .bak snapshot if target exists, then atomically replace target."""
+    if target_path.exists():
+        bak_path = target_path.with_suffix(target_path.suffix + ".bak")
+        bak_path.write_bytes(target_path.read_bytes())
+    tmp_path = target_path.with_suffix(target_path.suffix + ".tmp")
+    tmp_path.write_text(content, encoding="utf-8")
+    os.replace(tmp_path, target_path)
+
+
 @dataclass(frozen=True)
 class ManifestTarget:
     """An editable manifest: its file name, owning project and where the file lives.
@@ -89,46 +134,32 @@ class ManifestTarget:
 _SERVICE_MANIFESTS: tuple[tuple[str, str, str, str], ...] = (
     ("dataset-compiler", "unified_data.yaml", "unified_data.yaml",
      "Authoritative dataset and source repository registry."),
+    ("dataset-compiler", "datasets-presets.yaml", "presets.yaml",
+     "Canonical dataset compilation and container presets."),
     ("training-suite", "unified_models_v2.yaml", "unified_models_v2.yaml",
      "Neural architecture registry and training hyperparameters."),
     ("training-suite", "config.yaml", "config.yaml",
      "Global training execution and hardware governor configuration."),
     ("training-suite", "presets.yaml", "presets.yaml",
      "Canonical training and evaluation preset profiles."),
-    (SELF_SERVICE_ID, "runtime_env.yaml", "requirements/runtime_env.yaml",
-     "Runtime platform specifications and dependency matrices."),
 )
-"""Registries and configs kept by one service's project: ``(service id, name, path, text)``."""
+"""GUI-editable YAML registries and configs: ``(service id, name, path, description)``."""
 
 
 def manifest_targets() -> list[ManifestTarget]:
-    """Every editable manifest; project folders and manifest names come from ``ecosystem.json``."""
+    """Every GUI-editable YAML manifest; project folders come from ``ecosystem.json``.
+
+    Requirements manifests and ``runtime_env.yaml`` are intentionally excluded so they
+    cannot be viewed or edited from the GUI.
+    """
     eco = ecosystem()
-    targets = [
+    return [
         ManifestTarget(
             name, eco.require_service(service_id).project, path,
             "yaml", description,
         )
         for service_id, name, path, description in _SERVICE_MANIFESTS
     ]
-    central_folder = eco.self_folder()
-    targets.extend(
-        ManifestTarget(
-            p.requirements_manifest, p.folder, f"requirements/{p.requirements_manifest}", "text",
-            f"{p.display_name} Python dependency manifest (central SSOT).",
-            folder=central_folder, central=True,
-        )
-        for p in eco.projects if p.requirements_manifest
-    )
-    targets.extend(
-        ManifestTarget(
-            "package.json", p.folder, f"requirements/{p.npm_manifest}", "json",
-            f"{p.display_name} npm package manifest (central SSOT).",
-            folder=central_folder, central=True,
-        )
-        for p in eco.projects if p.is_node and p.npm_manifest
-    )
-    return targets
 
 
 def _find_manifest_target(name: str) -> ManifestTarget | None:
@@ -142,15 +173,17 @@ def _resolve_manifest_target(name: str) -> Path | None:
 
 @router.get("/api/manifests/registry")
 async def get_manifest_registry():
-    """List all manageable ecosystem manifests, locations, and formats."""
+    """List all GUI-editable YAML manifests, locations, and backup availability."""
     items = []
     root = workspace_root()
     for target in manifest_targets():
         target_path = target.path_in(root)
         exists = target_path.exists()
+        has_backup = target_path.with_suffix(target_path.suffix + ".bak").exists()
         items.append({
             **target.describe(),
             "exists": exists,
+            "has_backup": has_backup,
             "size_bytes": target_path.stat().st_size if exists else 0,
             "path": str(target_path),
         })
@@ -159,72 +192,75 @@ async def get_manifest_registry():
 
 @router.get("/api/manifests/read")
 async def read_manifest(name: str = Query(..., description="Target manifest name")):
-    """Read full text content of a registered manifest."""
+    """Read full text content of a permitted YAML manifest."""
     target_path = _resolve_manifest_target(name)
     if not target_path or not target_path.exists():
         raise HTTPException(status_code=404, detail=f"Manifest '{name}' not found")
     content = target_path.read_text(encoding="utf-8")
-    ext = target_path.suffix.lstrip(".")
-    fmt = "yaml" if ext in ("yaml", "yml") else "json" if ext == "json" else "text"
+    has_backup = target_path.with_suffix(target_path.suffix + ".bak").exists()
     return {
         "name": name,
-        "format": fmt,
+        "format": "yaml",
         "path": str(target_path),
+        "has_backup": has_backup,
         "content": content,
     }
 
 
 @router.post("/api/manifests/validate")
 async def validate_manifest_content(req: ManifestValidateRequest):
-    """Validate syntax for YAML, JSON, or text manifest content."""
+    """Validate YAML syntax, root mapping, zero-emoji, and relative-path rules."""
     target_path = _resolve_manifest_target(req.name)
-    ext = target_path.suffix.lstrip(".") if target_path else "yaml"
-    try:
-        if ext in ("yaml", "yml"):
-            yaml.safe_load(req.content)
-        elif ext == "json":
-            json.loads(req.content)
-        return {"valid": True, "error": None}
-    except (yaml.YAMLError, ValueError) as exc:
-        _log.info("Manifest %s failed syntax validation: %s", req.name, exc)
-        return {"valid": False, "error": str(exc)}
+    if not target_path:
+        raise HTTPException(status_code=404, detail=f"Unknown manifest '{req.name}'")
+    error = _validate_yaml_payload(req.content)
+    if error:
+        _log.info("Manifest %s failed validation: %s", req.name, error)
+        return {"valid": False, "error": error}
+    return {"valid": True, "error": None}
 
 
 @router.post("/api/manifests/save")
 async def save_manifest_content(req: ManifestSaveRequest):
-    """Validate, back up and write manifest content to disk.
-
-    Saving a central manifest copies it into its project right away
-    (``sync_all_manifests``); the sync results are returned as ``sync``.
-    """
+    """Validate, back up and atomically write YAML manifest content to disk."""
     target = _find_manifest_target(req.name)
     if not target:
         raise HTTPException(status_code=404, detail=f"Unknown manifest '{req.name}'")
     target_path = target.path_in(workspace_root())
-    ext = target_path.suffix.lstrip(".")
-    try:
-        if ext in ("yaml", "yml"):
-            yaml.safe_load(req.content)
-        elif ext == "json":
-            json.loads(req.content)
-    except (yaml.YAMLError, ValueError) as exc:
-        _log.info("Rejected manifest %s save: %s", req.name, exc)
-        raise HTTPException(status_code=400, detail=f"Syntax validation failed: {exc}") from exc
+    error = _validate_yaml_payload(req.content)
+    if error:
+        _log.info("Rejected manifest %s save: %s", req.name, error)
+        raise HTTPException(status_code=400, detail=error)
 
-    # Backup existing file
-    if target_path.exists():
-        bak_path = target_path.with_suffix(target_path.suffix + ".bak")
-        bak_path.write_bytes(target_path.read_bytes())
-
-    # Write the new content
-    target_path.write_text(req.content, encoding="utf-8")
-    response: dict[str, Any] = {
+    _atomic_write_with_backup(target_path, req.content)
+    return {
         "status": "success",
         "name": req.name,
+        "has_backup": target_path.with_suffix(target_path.suffix + ".bak").exists(),
         "bytes_written": len(req.content.encode("utf-8")),
     }
-    if target.central:
-        loop = asyncio.get_running_loop()
-        results = await loop.run_in_executor(None, sync_all_manifests)
-        response["sync"] = {k: {"success": ok, "message": msg} for k, (ok, msg) in results.items()}
-    return response
+
+
+@router.post("/api/manifests/restore-backup")
+async def restore_manifest_backup(req: ManifestRestoreRequest):
+    """Validate and restore the .bak snapshot for a permitted YAML manifest."""
+    target = _find_manifest_target(req.name)
+    if not target:
+        raise HTTPException(status_code=404, detail=f"Unknown manifest '{req.name}'")
+    target_path = target.path_in(workspace_root())
+    bak_path = target_path.with_suffix(target_path.suffix + ".bak")
+    if not bak_path.exists():
+        raise HTTPException(status_code=404, detail=f"No backup found for '{req.name}'")
+    bak_content = bak_path.read_text(encoding="utf-8")
+    error = _validate_yaml_payload(bak_content)
+    if error:
+        raise HTTPException(status_code=400, detail=f"Backup validation failed: {error}")
+    tmp_path = target_path.with_suffix(target_path.suffix + ".tmp")
+    tmp_path.write_text(bak_content, encoding="utf-8")
+    os.replace(tmp_path, target_path)
+    return {
+        "status": "restored",
+        "name": req.name,
+        "bytes_written": len(bak_content.encode("utf-8")),
+        "content": bak_content,
+    }
