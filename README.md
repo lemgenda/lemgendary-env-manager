@@ -379,6 +379,14 @@ duplicate. Run `lem-env validate` to check.
 
 ## Changelog
 
+### v16.9.98 - Package Version Synchronization
+
+- **Dependency Manifest Synchronization (`package.json`, `requirements.txt`,
+  `requirements/`)**:
+  - Updated pinned package versions across `package.json`,
+    `requirements.txt`, `requirements/lemgendary-env-manager.package.json`, and
+    the per-project requirement manifests.
+
 ### v16.9.97 - Resilient Sidecar Probing & GUI Screenshot Spec Alignment
 
 - **Strict Manifest Allowlist & Backup Restore
