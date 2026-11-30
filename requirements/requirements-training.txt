@@ -7,7 +7,7 @@ pillow==13.0.0
 numpy==2.5.5
 pyyaml==6.0.4
 psutil==7.2.2
-pandas==3.1.1
+pandas==3.1.2
 pyarrow==26.0.1
 scipy==1.18.1
 tqdm==4.70.1
@@ -43,7 +43,7 @@ typer==0.29.3
 click==8.5.1
 MetaTrader5==5.0.6231; sys_platform == 'win32'
 pandas-ta-classic==0.9.0
-httpx2==2.16.2
+httpx2==2.17.0
 webdataset==1.0.2
 litdata==0.2.76
 zstandard==0.25.0

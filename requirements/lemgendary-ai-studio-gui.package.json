@@ -1,7 +1,7 @@
 {
   "name": "lemgendary-ai-studio-gui",
   "private": true,
-  "version": "2.10.76",
+  "version": "2.10.82",
   "type": "module",
   "scripts": {
     "sync:ecosystem": "node scripts/sync-ecosystem.mjs",
@@ -9,7 +9,8 @@
     "predev": "npm run sync:ecosystem",
     "dev": "vite",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit",
-    "lint": "eslint src --max-warnings 0",
+    "lint": "oxlint --type-aware",
+    "lint:fix": "oxlint --type-aware --fix",
     "prebuild": "npm run sync:ecosystem",
     "build": "tsc && vite build",
     "test": "vitest run",
@@ -19,7 +20,7 @@
   },
   "dependencies": {
     "@radix-ui/react-progress": "^1.2.1",
-    "@tauri-apps/api": "~2.12.5",
+    "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-shell": "~2.6.0",
     "modern-screenshot": "4.7.0",
     "react": "^19.3.1",
@@ -28,20 +29,18 @@
   },
   "devDependencies": {
     "@axe-core/react": "^4.14.1",
-    "@eslint/js": "9.39.5",
-    "@tauri-apps/cli": "~2.12.6",
+    "@tauri-apps/cli": "^2.13.0",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "eslint": "9.39.5",
     "eslint-plugin-jsx-a11y": "6.10.2",
     "eslint-plugin-react": "7.37.5",
-    "eslint-plugin-react-hooks": "5.2.0",
     "globals": "^17.14.0",
     "jsdom": "^31.0.1",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.74.0",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   }

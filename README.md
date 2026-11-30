@@ -379,6 +379,14 @@ duplicate. Run `lem-env validate` to check.
 
 ## Changelog
 
+### v16.9.99 - GUI NPM Manifest SSOT Synchronization
+
+- **GUI Package Manifest Sync
+  (`requirements/lemgendary-ai-studio-gui.package.json`)**:
+  - Synchronized `lemgendary-ai-studio-gui.package.json` with the updated
+    `lemgendary-ai-studio-gui/package.json` (TypeScript 7.0.2, Oxlint,
+    `oxlint-tsgolint@7`, and Tauri 2.13.0).
+
 ### v16.9.98 - Package Version Synchronization
 
 - **Dependency Manifest Synchronization (`package.json`, `requirements.txt`,

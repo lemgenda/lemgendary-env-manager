@@ -23,7 +23,7 @@ regex==2026.11.30
 kaggle==2.2.5
 kagglehub==1.0.3
 gdown==6.5.2
-pandas==3.1.1
+pandas==3.1.2
 pyarrow==26.0.1
 requests==2.34.2
 scipy==1.18.1
@@ -34,7 +34,7 @@ ruff==0.17.6
 pyright==1.1.414
 pylint==4.1.5
 pytest==9.2.0
-httpx2==2.16.2
+httpx2==2.17.0
 types-PyYAML==6.0.12.20261122
 types-psutil==7.2.2.20261122
 types-tqdm==4.70.0.20261122
