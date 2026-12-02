@@ -17,13 +17,13 @@ einops==0.8.2
 timm==1.0.31
 requests==2.34.2
 diffusers==0.43.0
-transformers==5.24.1
+transformers==5.25.0
 accelerate==1.16.0
 peft==0.22.0
 bitsandbytes==0.50.2; sys_platform != 'darwin'
 sentencepiece==0.2.3
 huggingface-hub==2.5.0
-ultralytics==8.4.223
+ultralytics==8.4.225
 pycocotools==2.0.11
 torch-fidelity==0.4.0
 onnxruntime-gpu==1.32.0; sys_platform == 'linux' or sys_platform == 'linux2'
@@ -45,7 +45,7 @@ MetaTrader5==5.0.6231; sys_platform == 'win32'
 pandas-ta-classic==0.9.0
 httpx2==2.17.0
 webdataset==1.0.2
-litdata==0.2.76
+litdata==0.2.77
 zstandard==0.25.0
 jsonschema==4.26.0
 ruff==0.17.6
@@ -54,10 +54,10 @@ pylint==4.1.5
 pytest==9.2.0
 types-PyYAML==6.0.12.20261122
 types-psutil==7.2.2.20261122
-types-tqdm==4.70.0.20261122
+types-tqdm==4.70.0.20261201
 types-jsonschema==4.26.0.20261006
 scipy-stubs==1.18.1.1
-boto3==1.44.15
-botocore==1.44.15
+boto3==1.44.17
+botocore==1.44.17
 jmespath==1.1.0
 six==1.17.0

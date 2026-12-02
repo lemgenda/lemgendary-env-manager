@@ -379,6 +379,17 @@ duplicate. Run `lem-env validate` to check.
 
 ## Changelog
 
+### v16.9.100 - Post-Upgrade Manifest Sync & Package Updates
+
+- **Manifest Sync Ordering (`env_manager/upgrade/finalize.py`)**:
+  - Synced manifests from upgraded venvs and `package.json` before running
+    post-upgrade validation so `ecosystem_ssot` sees the updated central
+    manifests.
+- **Dependency Manifest Synchronization (`requirements/`)**:
+  - Updated pinned pip and npm package versions across
+    `requirements-env-manager.txt`, `requirements-datasets.txt`,
+    `requirements-training.txt`, and `lemgendary-ai-studio-gui.package.json`.
+
 ### v16.9.99 - GUI NPM Manifest SSOT Synchronization
 
 - **GUI Package Manifest Sync
