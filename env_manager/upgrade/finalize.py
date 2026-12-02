@@ -27,7 +27,7 @@ class UpgradeFinalization:
 
 
 def finalize_upgrade(base_dir: Path, project: str | None = None) -> UpgradeFinalization:
-    """Sync manifests from upgraded venvs/package.json, then validate ``project`` (or every project)."""
+    """Sync manifests from upgraded venvs/package.json, then validate ``project``."""
     manifest_sync = sync_manifests_from_venvs(base_dir, project=project)
     reports = validate_upgraded_projects(base_dir, project)
     return UpgradeFinalization(reports=reports, manifest_sync=manifest_sync)

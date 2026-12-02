@@ -384,7 +384,7 @@ duplicate. Run `lem-env validate` to check.
 - **Manifest Sync Ordering (`env_manager/upgrade/finalize.py`)**:
   - Synced manifests from upgraded venvs and `package.json` before running
     post-upgrade validation so `ecosystem_ssot` sees the updated central
-    manifests.
+    manifests, and wrapped the `finalize_upgrade` docstring to <= 100 chars.
 - **Dependency Manifest Synchronization (`requirements/`)**:
   - Updated pinned pip and npm package versions across
     `requirements-env-manager.txt`, `requirements-datasets.txt`,
