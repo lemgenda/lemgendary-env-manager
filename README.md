@@ -379,6 +379,11 @@ duplicate. Run `lem-env validate` to check.
 
 ## Changelog
 
+### [v16.9.97] - 2026-12-03
+
+- Pinned `bottleneck>=1.5.0` in `requirements.txt` to resolve `pandas` version
+  mismatch warnings on Kaggle Python 3.12 images.
+
 ### v16.9.100 - Post-Upgrade Manifest Sync & Package Updates
 
 - **Manifest Sync Ordering (`env_manager/upgrade/finalize.py`)**:
