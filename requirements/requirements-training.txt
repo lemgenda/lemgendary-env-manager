@@ -20,8 +20,7 @@ requests==2.34.2
 diffusers==0.43.0
 transformers==5.25.0
 accelerate==1.16.0
-peft
-torchao>=0.16.0==0.22.0
+peft==0.22.0
 bitsandbytes==0.50.2; sys_platform != 'darwin'
 sentencepiece==0.2.3
 huggingface-hub==2.5.0

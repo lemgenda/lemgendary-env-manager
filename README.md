@@ -381,9 +381,9 @@ duplicate. Run `lem-env validate` to check.
 
 ### [v16.9.97] - 2026-12-03
 
-- Pinned `bottleneck>=1.5.0` and `torchao>=0.16.0` in `requirements.txt` /
-  `requirements/requirements-training.txt` to resolve `pandas` and `peft`
-  version mismatch warnings on Kaggle.
+- Pinned `bottleneck>=1.5.0` in `requirements.txt` /
+  `requirements/requirements-training.txt` to resolve `pandas` version
+  mismatch warnings on Kaggle.
 
 ### v16.9.100 - Post-Upgrade Manifest Sync & Package Updates
 
