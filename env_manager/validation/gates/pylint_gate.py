@@ -97,7 +97,7 @@ def run_pylint(project_dir: Path) -> list[FileValidationViolation]:
     if not python_path:
         return [tool_failure("pylint", project_dir, "no Python interpreter found")]
     cmd = [
-        python_path, "-m", "pylint", "--recursive=y", "--output-format=json",
+        python_path, "-m", "pylint", "--jobs=0", "--recursive=y", "--output-format=json",
         *rcfile_args(project_dir),
         f"--ignore={','.join(sorted(SKIP_DIRS))}", ".",
     ]

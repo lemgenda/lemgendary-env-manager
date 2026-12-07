@@ -381,6 +381,9 @@ duplicate. Run `lem-env validate` to check.
 
 ### [v16.9.97] - 2026-12-03
 
+- Enabled parallel `pylint --jobs=0` in
+  `env_manager/validation/gates/pylint_gate.py` to prevent 600s timeouts on
+  large repositories.
 - Upgraded `html-validate` (`^11.25.0`) in `package.json` and refreshed
   `requirements.txt` (`fastapi`, `httpcore2`, `httpx2`, `idna`).
 - Pinned `bottleneck>=1.5.0` in `requirements.txt` /
