@@ -1,0 +1,6 @@
+accelerate==1.16.0
+gradio==6.17.3
+onnx-ir==1.2.0
+onnxruntime-genai==0.20.0
+optimum-onnx==0.1.0
+pylint

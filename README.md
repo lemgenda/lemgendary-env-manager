@@ -377,7 +377,20 @@ duplicate. Run `lem-env validate` to check.
 
 ---
 
+<!-- markdownlint-disable MD024 -->
 ## Changelog
+
+### [v16.9.98] - 2026-12-09
+
+#### Features & Architecture
+
+- **[FEAT] Ecosystem: Register AILemGend Project** (`ecosystem/ecosystem.json`)
+  - **Mechanism**: Added `AILemGend` (`LemGendary AILemGend`) as a managed
+    Python project (`upgrade_order: 5`) with `requirements-ailemgend.txt`.
+  - **Control Planes**: API `GET /api/ecosystem`, CLI `lem-env sync`
+  - **Invariants & Config**: Validated against `ecosystem.schema.json`
+    (`display_name` pattern `^LemGendary`).
+  - **Status**: `ACTIVE`
 
 ### [v16.9.97] - 2026-12-03
 
@@ -390,7 +403,7 @@ duplicate. Run `lem-env validate` to check.
   `requirements/requirements-training.txt` to resolve `pandas` version
   mismatch warnings on Kaggle.
 
-### v16.9.100 - Post-Upgrade Manifest Sync & Package Updates
+### [v16.9.100]
 
 - **Manifest Sync Ordering (`env_manager/upgrade/finalize.py`)**:
   - Synced manifests from upgraded venvs and `package.json` before running
@@ -401,7 +414,7 @@ duplicate. Run `lem-env validate` to check.
     `requirements-env-manager.txt`, `requirements-datasets.txt`,
     `requirements-training.txt`, and `lemgendary-ai-studio-gui.package.json`.
 
-### v16.9.99 - GUI NPM Manifest SSOT Synchronization
+### [v16.9.99]
 
 - **GUI Package Manifest Sync
   (`requirements/lemgendary-ai-studio-gui.package.json`)**:
@@ -409,7 +422,7 @@ duplicate. Run `lem-env validate` to check.
     `lemgendary-ai-studio-gui/package.json` (TypeScript 7.0.2, Oxlint,
     `oxlint-tsgolint@7`, and Tauri 2.13.0).
 
-### v16.9.98 - Package Version Synchronization
+### [v16.9.98]
 
 - **Dependency Manifest Synchronization (`package.json`, `requirements.txt`,
   `requirements/`)**:
@@ -417,7 +430,7 @@ duplicate. Run `lem-env validate` to check.
     `requirements.txt`, `requirements/lemgendary-env-manager.package.json`, and
     the per-project requirement manifests.
 
-### v16.9.97 - Resilient Sidecar Probing & GUI Screenshot Spec Alignment
+### [v16.9.97]
 
 - **Strict Manifest Allowlist & Backup Restore
   (`env_manager/api/routes_manifests.py`,
@@ -449,7 +462,7 @@ duplicate. Run `lem-env validate` to check.
   - Added full-tab scroll reset and dynamic viewport expansion, waited for
     populated dataset manifolds, and added `gui_manifold_card_expanded.png`.
 
-### v16.9.91 - GUI Documentation Automation & Ecosystem Audit
+### [v16.9.91]
 
 - Added modular `env_manager/gui_docs/` package (`specs.py`,
   `capture_runner.mjs`, `screenshots.py`, `html_renderer.py`,
@@ -460,7 +473,7 @@ duplicate. Run `lem-env validate` to check.
 - Restored `lemgendary-docs` in `ecosystem.json` and set
   `lemgendary-ai-studio-gui` `upgrade_order` to `4`.
 
-### v16.9.96 - Package Version Synchronization
+### [v16.9.96]
 
 - Upgraded package(s) for the lemgendary-env-manager.
 
@@ -469,7 +482,7 @@ duplicate. Run `lem-env validate` to check.
   `ultralytics==8.4.219`, `regex==2026.11.25`, `@types/node==26.6.11`,
   `@types/react==19.3.3`, and `vite==8.4.0` across centralized manifests.
 
-### v16.9.95 - Dataset Compiler Port Migration & Manifest Alignment
+### [v16.9.95]
 
 - **Ecosystem Port Migration (`ecosystem/ecosystem.json`)**: Migrated Dataset
   Compiler service port from `8100` to `8150` to resolve local port conflict.
@@ -478,7 +491,7 @@ duplicate. Run `lem-env validate` to check.
   `regex==2026.11.24`, and synchronized GUI node package manifest
   `requirements/lemgendary-ai-studio-gui.package.json`.
 
-### v16.9.94 - uv 0.13.10 Engine, S3 Manifest Sync & Slim Venv Regression
+### [v16.9.94]
 
 - **Tooling Engine Constraint Alignment (`pyproject.toml`)**: Upgraded `uv`
   dependency constraint from `>=0.11.2` to `>=0.13.10` with security patch
@@ -491,14 +504,14 @@ duplicate. Run `lem-env validate` to check.
   native `uv pip` operations in unseeded slim virtual environments and
   validation of upstream upper-bound constraints (`mpmath<1.4` under `sympy`).
 
-### v16.9.93 - Centralized Training Manifest Package Synchronization
+### [v16.9.93]
 
 - **Training Requirements Manifest Update
   (`requirements/requirements-training.txt`)**:
   Synchronized centralized training requirements manifest with updated
   `kornia==0.9.2` and `transformers==5.24.1` packages across the ecosystem.
 
-### v16.9.92 - Python 3.14.10 Migration & `uv` Tooling Engine
+### [v16.9.92]
 
 - **Safe Tooling Dependency Upgrades (`package.json`)**: Upgraded
   `html-validate` to `^11.22.1` and synchronized ecosystem package manifests.
@@ -512,7 +525,7 @@ duplicate. Run `lem-env validate` to check.
   `tests/regression/test_env_and_abi_compatibility.py` and
   `tests/regression/test_env_manager_regression.py`.
 
-### v16.9.91 - Ghost Process Prevention & Teardown API
+### [v16.9.91]
 
 - **Node Tooling Major Upgrades (`package.json`)**: Upgraded core dev
   tooling dependencies to latest major versions (`eslint` 10.15,
@@ -538,7 +551,7 @@ duplicate. Run `lem-env validate` to check.
   `tests/test_service_manager.py` validating ecosystem sidecar teardown
   behavior.
 
-### v16.9.90 - Step 5 Auto-Manifest Sync & README Upgrade Logging
+### [v16.9.90]
 
 - Upgraded package(s) for the lemgendary-training-suite.
 
@@ -567,7 +580,7 @@ duplicate. Run `lem-env validate` to check.
 - Upgraded 15 package(s) for the lemgendary-training-suite.
 - Upgraded 1 package(s) for the lemgendary-ai-studio-gui.
 
-### v16.9.89 - Validator Skip-Dir & Bundled Ecosystem Snapshot Alignment
+### [v16.9.89]
 
 - **Skip-Dir Expansion**: Added `"typings"`, `"tmp"`, and `"cloud_jobs"` to
   `SKIP_DIRS` (`validation/files.py`) and `yamllint`/`jsonlint` `skip_dirs`
@@ -577,13 +590,13 @@ duplicate. Run `lem-env validate` to check.
   `"training/ecosystem.schema.json"` to `ALLOWED_FILES`
   (`validation/gates/ecosystem_ssot/allowlist.py`).
 
-### v16.9.88 - Port-In-Use Startup Guard
+### [v16.9.88]
 
 - **Idempotent Service Startup**: Hardened `_preflight_service` in
   `env_manager/service_manager.py` to report `already_running` whenever the
   service port is already bound, preventing redundant process spawning.
 
-### v16.9.87 - SUITE_PAT Ecosystem Secrets Seeding
+### [v16.9.87]
 
 - `env_manager/secrets_vault.py`: Added `.SUITE_PAT` discovery in
   `_SINGLE_TOKEN_SOURCES` mapping to `github-primary`, while keeping legacy
@@ -591,7 +604,7 @@ duplicate. Run `lem-env validate` to check.
   `GitHub Personal Access Token (SUITE_PAT)`.
 - Verified secrets vault unit tests and API tests pass with 100% compliance.
 
-### v16.9.86 - Line Length Guard, Auto-Fixer & Pre-Flight Pre-Commit Hook
+### [v16.9.86]
 
 - `env_manager/line_length.py`, `tools/line_length_guard.py`: added pure
   standard-library line length enforcement and reflow engine for Markdown
@@ -608,7 +621,7 @@ duplicate. Run `lem-env validate` to check.
   must update the project's `README.md` changelog, or the commit will fail and
   be blocked.
 
-### v16.9.85 - Kaggle Accelerators, Collaborators and GitHub URL in Ecosystem
+### [v16.9.85]
 
 - `env_manager/cli.py`, `requirements/runtime_env.yaml`, `tests/test_cli.py`,
   `tests/test_hygiene.py`: added `--version`/`-V`, `--json` on
@@ -639,7 +652,7 @@ duplicate. Run `lem-env validate` to check.
   included co-dependent twins in per-package dry-run fallbacks, and synced
   `requirements/requirements-*.txt` (`boto3==1.44.3`, `botocore==1.44.3`).
 
-### v16.9.84 - Kaggle API Tokens Go to access_token, One Credential Loader
+### [v16.9.84]
 
 - `env_manager/kaggle_auth/credentials.py` (new): the one Kaggle credential
   loader. `load_kaggle_credential(vault_records, environ, config_dir)`
@@ -662,7 +675,7 @@ duplicate. Run `lem-env validate` to check.
   order, both file kinds, stale-file removal and write failures, with fake
   tokens.
 
-### v16.9.83 - Changelog Gate Allows Docs, Test and Tooling Commits
+### [v16.9.83]
 
 - `env_manager/validation/domain/changelog_scope.py` (new): the single
   definition of which changed paths need a README changelog entry. Exempt
@@ -679,7 +692,7 @@ duplicate. Run `lem-env validate` to check.
 - `tests/test_changelog_scope.py`: exempt and covered paths, and the audit
   in both directions.
 
-### v16.9.82 - Failed Editable Install Is a Structured Warning
+### [v16.9.82]
 
 - `env_manager/pipeline/install.py`: a failed `pip install -e` of the
   project no longer fails the project install; its dependencies are already
@@ -695,7 +708,7 @@ duplicate. Run `lem-env validate` to check.
 - `tests/test_editable_install.py`: covers the warning, its event data and
   the step 7 summary.
 
-### v16.9.81 - Drop the Discontinued MDS Container Dependency
+### [v16.9.81]
 
 - `requirements/runtime_env.yaml` (contract version 1.2): removed
   `mosaicml-streaming` from `container_runtime_dependencies`. MDS dataset
@@ -703,7 +716,7 @@ duplicate. Run `lem-env validate` to check.
 - `tests/test_requirements_ssot.py`: asserts the contract no longer lists
   `mosaicml-streaming` or the `mds` format.
 
-### v16.9.80 - Validation Tools Run From the Project Directory
+### [v16.9.80]
 
 - `env_manager/validation/tooling.py`: `run_tool` now requires `cwd`.
   yamllint resolves `ignore-from-file: .gitignore` against the process
@@ -715,7 +728,7 @@ duplicate. Run `lem-env validate` to check.
 - `tests/test_gate_cwd.py`: runs each gate from a cwd outside the project,
   including a real yamllint run with a `.gitignore`-reading config.
 
-### v16.9.79 - Manifest Editor Edits the Central SSOT Manifests
+### [v16.9.79]
 
 - `env_manager/api/routes_manifests.py`: the Python and npm dependency
   manifests listed by `/api/manifests/registry` now resolve to
@@ -727,7 +740,7 @@ duplicate. Run `lem-env validate` to check.
 - `openapi.json`: regenerated for the new save description.
 - `tests/test_manifest_editor_targets.py`: covers the above (audit GUI-3).
 
-### v16.9.78 - Docs Suite in a Subprocess; Complete Step 6 Validation
+### [v16.9.78]
 
 - `env_manager/validation/domain/docs_hub.py`: `audit_documentation_suite`
   runs `python -m unittest discover -s tests` as a subprocess, with the
@@ -751,7 +764,7 @@ duplicate. Run `lem-env validate` to check.
   bucket count, and on failure the first three findings of any bucket.
 - `tests/test_validation_reporting.py`: covers the above (audit 4.2.5).
 
-### v16.9.77 - Scanner Blind Spots Closed
+### [v16.9.77]
 
 - `env_manager/validation/files.py`: one set of text types
   (`TEXT_FILE_EXTENSIONS`) for every text scan; `SCANNABLE_EXTENSIONS`
@@ -776,7 +789,7 @@ duplicate. Run `lem-env validate` to check.
   PIDs with a debug log instead of `except ValueError: pass`.
 - `tests/test_scanner_blind_spots.py`: covers the above (audit 4.2.4).
 
-### v16.9.76 - HTML Gates Name the File and Audit Every Page
+### [v16.9.76]
 
 - `env_manager/validation/gates/web.py`: html-validate runs with
   `--formatter json`, so each finding names its `.html` file and line
@@ -789,7 +802,7 @@ duplicate. Run `lem-env validate` to check.
   projects with `src-tauri`, so the GUI `index.html` is validated.
 - `tests/test_web_gates.py`: covers the above (audit 4.2.3).
 
-### v16.9.75 - ESLint Flat Configs, Warnings and Node tsconfig Checked
+### [v16.9.75]
 
 - `env_manager/validation/gates/node_linters.py`: new `eslint_config_args`.
   `--ext` is passed only for legacy `.eslintrc*` configs. ESLint v9 rejects
@@ -803,7 +816,7 @@ duplicate. Run `lem-env validate` to check.
   such as `vite.config.ts` are type checked.
 - `tests/test_node_linters.py`: covers the above (audit 4.2.2).
 
-### v16.9.74 - Pylint Pinned in Every Python Manifest; Config Fallback
+### [v16.9.74]
 
 - `requirements/requirements-{env-manager,datasets,training,documentation}.txt`:
   pin `pylint==4.1.3`. The pylint gate runs from each project's venv, and
@@ -819,7 +832,7 @@ duplicate. Run `lem-env validate` to check.
 - `tests/test_pylint_config.py`: covers the pins and the fallback
   (audit 4.2.1).
 
-### v16.9.73 - Editable Project Install, Portable pip and verify Checks
+### [v16.9.73]
 
 - `env_manager/venv_manager.py`: new `is_installable_project` and
   `install_project_editable`. A project with `pyproject.toml` or `setup.py`
@@ -836,7 +849,7 @@ duplicate. Run `lem-env validate` to check.
   `.venv/bin/lem-env` elsewhere, instead of a Windows-only path.
 - `tests/test_editable_install.py`: covers the above (audit 4.1.5).
 
-### v16.9.72 - One Upgrade Engine; Manifests Written Only After Validation
+### [v16.9.72]
 
 - `env_manager/pipeline/upgrades.py`: pipeline step 5 now plans with
   `upgrade.plan.plan_python_project` and installs with
@@ -865,7 +878,7 @@ duplicate. Run `lem-env validate` to check.
 - Tests: `test_manifest_sync.py`, `test_torch_vetting.py`,
   `test_step6_manifest_sync.py`, and updated step 5 and update job tests.
 
-### v16.9.71 - Apple MPS, DirectML 64-bit VRAM and rocm-smi CSV Probes
+### [v16.9.71]
 
 - `env_manager/probe/apple.py`: new probe. macOS on arm64 reports one
   `mps` device (chip name from `sysctl`, unified memory as VRAM) and the
@@ -881,7 +894,7 @@ duplicate. Run `lem-env validate` to check.
 - `env_manager/probe/models.py`: new `PYPI_INDEX` constant.
 - `tests/test_accelerator_probes.py`: covers all three probes.
 
-### v16.9.70 - Probe-Driven PyTorch Index and macOS Markers
+### [v16.9.70]
 
 - `requirements/requirements-datasets.txt`,
   `requirements/requirements-training.txt`: dropped the fixed
@@ -894,7 +907,7 @@ duplicate. Run `lem-env validate` to check.
   matches the `26.0.0` pin.
 - `tests/test_requirements_ssot.py`: guards all three rules.
 
-### v16.9.69 - POSIX-Safe Active Venv Detection
+### [v16.9.69]
 
 - `env_manager/pipeline/venvs.py`: `get_active_venv()` now reads
   `sys.prefix` instead of resolving `sys.executable`. On Linux and macOS
@@ -907,7 +920,7 @@ duplicate. Run `lem-env validate` to check.
 - `tests/test_active_venv.py`: covers the symlinked interpreter cases.
 - The README title now matches the latest changelog entry again.
 
-### v16.9.68 - Resilient Netstat Port Discovery & Clean Subprocess Teardown
+### [v16.9.68]
 
 - `env_manager/service_manager.py`: Hardened `_find_port_pids_netstat` to
   parse both standard `0.0.0.0:0` listeners and Windows loopback endpoints
@@ -917,7 +930,7 @@ duplicate. Run `lem-env validate` to check.
   detached server spawns to avoid orphaned daemon trees across test runs and
   GUI stops.
 
-### v16.9.67 - Resilient Sidecar Process Tree Termination & Autorun Guard
+### [v16.9.67]
 
 - `env_manager/service_manager.py`: Immediately persist `proc.pid` to
   `server.pid` upon spawning detached background daemons, guaranteeing
@@ -930,7 +943,7 @@ duplicate. Run `lem-env validate` to check.
   guard to allow test harnesses and sandboxed environments to skip auto-spawning
   external sidecars during server startup.
 
-### v16.9.66 - Robust Netstat Port Holder Discovery on Windows
+### [v16.9.66]
 
 - `env_manager/service_manager.py`: Added `_find_port_pids_netstat`
   fallback in `_stop_port_holder` when `psutil.net_connections` encounters
@@ -939,7 +952,7 @@ duplicate. Run `lem-env validate` to check.
 - `env_manager/service_manager.py`: Named constant `_NETSTAT_TCP_COLUMNS = 5` to
   adhere to Ruff PLR2004 comparison rule.
 
-### v16.9.65 - PSScriptAnalyzer Gate Hardening and WindowsApps pwsh Fallback
+### [v16.9.65]
 
 - `env_manager/probe/shell.py` and `env_manager/validation/tooling.py`:
   Safely detect and avoid uninstalled WindowsApps execution aliases for `pwsh`,
@@ -948,14 +961,14 @@ duplicate. Run `lem-env validate` to check.
   for `PSScriptAnalyzer` from isolated virtual environment tools bundle,
   enabling robust fail-closed static analysis in all local environments.
 
-### v16.9.64 - Synchronize Central Tauri 2.12 SSOT Manifest
+### [v16.9.64]
 
 - `requirements/lemgendary-ai-studio-gui.package.json`: Updated
   `@tauri-apps/api` and `@tauri-apps/cli` to `~2.12.0` and
   `@tauri-apps/plugin-shell` to `~2.6.0`, aligning with the Tauri 2.12
   desktop ecosystem release.
 
-### v16.9.63 - CUDA 13.4 Toolchain & Centralized PyTorch 2.15.0 Manifests
+### [v16.9.63]
 
 - `env_manager/probe/models.py`: added driver version `610+` mapping to CUDA
   13.4 index (`https://download.pytorch.org/whl/cu134`) in hardware probe
@@ -966,7 +979,7 @@ duplicate. Run `lem-env validate` to check.
 - Synchronized package versioning across `pyproject.toml`, `package.json`,
   `openapi.json`, and PowerShell orchestrator.
 
-### v16.9.62 - Establish .secrets.yaml as SSOT and Drop Repo Dotfile Propagation
+### [v16.9.62]
 
 - `env_manager/secrets_vault.py`: Removed repository-level propagation of
   `.kaggle_token` and `.kaggle_users` into sibling repositories. Sibling
@@ -976,14 +989,14 @@ duplicate. Run `lem-env validate` to check.
 - `tests/test_secrets_vault.py`: Updated propagation tests to verify
   `~/.kaggle/kaggle.json` synchronization and failure reporting.
 
-### v16.9.61 - Discover Windows Git sh.exe in Hook Tests
+### [v16.9.61]
 
 - `tests/test_hooks.py`: `_find_sh` checks the sibling `bin/sh.exe` and
   `usr/bin/sh.exe` directories of the detected `git` executable when `sh` is
   not on the default Windows `PATH`, so all five hook tests run instead of
   skipping.
 
-### v16.9.60 - GUI Release Version Leaves the Central Manifest
+### [v16.9.60]
 
 - `check_npm_manifest` (`ssot_npm_manifest`) no longer compares the GUI
   `package.json` `version`. The GUI bumps it on every commit, so the check
@@ -999,7 +1012,7 @@ duplicate. Run `lem-env validate` to check.
 - Tests: a version-only difference passes the gate and is not sync drift; a
   dependency change still fails; sync keeps the sibling version.
 
-### v16.9.59 - ecosystem_ssot Catches Every Standalone Port Token
+### [v16.9.59]
 
 - The `ssot_port` rule now flags any service port from `ecosystem.json`
   written as its own number token in code, configuration and tests:
@@ -1011,7 +1024,7 @@ duplicate. Run `lem-env validate` to check.
 - `tests/test_server_api.py` reads the expected ports from the ecosystem
   file.
 
-### v16.9.58 - Central GUI Manifest Synced; package.json Parity Check
+### [v16.9.58]
 
 - `requirements/lemgendary-ai-studio-gui.package.json` now equals the GUI
   `package.json` (GUI v2.10.36): ESLint 9 flat config (`eslint`,
@@ -1026,7 +1039,7 @@ duplicate. Run `lem-env validate` to check.
   logged `ssot_skipped` note; an unparseable one is `ssot_unreadable`.
   Tests use a fixture workspace.
 
-### v16.9.57 - Validator-Clean Tests; yamllint Skips Ignored Trees
+### [v16.9.57]
 
 - `tests/test_apply_plan.py` creates its temporary workspace with
   `tempfile.mkdtemp()` and an `rmtree` cleanup. The validator's Pylint
@@ -1036,14 +1049,14 @@ duplicate. Run `lem-env validate` to check.
   no longer lints third-party YAML inside an installed `node_modules` or
   `.venv`.
 
-### v16.9.56 - Central GUI Manifest Gets @types/node
+### [v16.9.56]
 
 - `requirements/lemgendary-ai-studio-gui.package.json` adds
   `@types/node` `^24.19.2`, which the GUI added in v2.10.36 when it dropped
   `skipLibCheck`, so the downgrade guard does not report it as missing from
   central.
 
-### v16.9.55 - Launcher Script Passes PSScriptAnalyzer
+### [v16.9.55]
 
 - `lemgendary_env_manager.ps1` had 42 PSScriptAnalyzer warnings, hidden
   until the gate fix in v16.9.53. All are fixed at the source:
@@ -1056,14 +1069,14 @@ duplicate. Run `lem-env validate` to check.
   - Comment rules use ASCII dashes, so the file is plain ASCII and needs no
     BOM for Windows PowerShell 5.1.
 
-### v16.9.54 - npx Fallback Test Isolated from Local Tools
+### [v16.9.54]
 
 - `test_npx_fallback_never_downloads` failed once the env-manager
   `node_modules` was installed, because the local `markdownlint` binary took
   precedence over npx. The test now points the env-manager folder at a
   temporary directory, so it checks the npx fallback on any machine.
 
-### v16.9.53 - PSScriptAnalyzer Gate Runs Again; Test Temp Workspace
+### [v16.9.53]
 
 - The PSScriptAnalyzer gate piped a `foreach` statement into
   `ForEach-Object`, which PowerShell rejects ("An empty pipe element is not
@@ -1074,7 +1087,7 @@ duplicate. Run `lem-env validate` to check.
   which left an empty `ws/` tree in the repository after each run. The tests
   now use a temporary directory.
 
-### v16.9.52 - SSOT Gate at Error Severity (ENV-3)
+### [v16.9.52]
 
 - `ECOSYSTEM_SSOT_SEVERITY` is now `Severity.ERROR`: findings fail
   validation. The real workspace scans with 0 findings in every present
@@ -1085,7 +1098,7 @@ duplicate. Run `lem-env validate` to check.
 - README documents the single-source files, the allowlist and how to fix a
   finding.
 
-### v16.9.51 - SSOT Gate Refinement and Typed Projects (ENV-2b)
+### [v16.9.51]
 
 - `ecosystem_ssot` now checks each file by mode. Code, configuration and
   tests (`STRICT`): any literal port, Kaggle owner, docs URL, project folder
@@ -1112,7 +1125,7 @@ duplicate. Run `lem-env validate` to check.
   their target projects in their own modules and `for_projects` also matches
   legacy folder names; tests derive folder names from the registry.
 
-### v16.9.50 - Ecosystem SSOT Gate (ENV-2)
+### [v16.9.50]
 
 - New validation gate `ecosystem_ssot` (package
   `env_manager/validation/gates/ecosystem_ssot/`), registered in
@@ -1137,7 +1150,7 @@ duplicate. Run `lem-env validate` to check.
 - The shared text file type set moved to `validation/files.py`
   (`TEXT_FILE_EXTENSIONS`); new `tests/test_ecosystem_ssot.py`.
 
-### v16.9.49 - Ecosystem Registry (ENV-1)
+### [v16.9.49]
 
 - New `ecosystem/ecosystem.json` with `ecosystem/ecosystem.schema.json`
   (JSON Schema draft 2020-12): `services`, `projects`, `pipeline_steps`
@@ -1161,7 +1174,7 @@ duplicate. Run `lem-env validate` to check.
 - `jsonschema` and `types-jsonschema` added as dev requirements; new
   `tests/test_ecosystem.py` (schema, loader, derived lists, endpoint).
 
-### v16.9.48 - Strict Markdown and YAML Lint
+### [v16.9.48]
 
 - `.markdownlint.json` now matches the ecosystem config: MD013 is on at 80
   columns (the blanket `"MD013": false` and the `MD024` sibling exception are
@@ -1175,7 +1188,7 @@ duplicate. Run `lem-env validate` to check.
 - `new-lines` is satisfied by forcing LF for `*.yaml` and `*.yml` in
   `.gitattributes`; the YAML files were converted from CRLF to LF.
 
-### v16.9.47 - One Subprocess Runner
+### [v16.9.47]
 
 - Audit: the API routes and the update job runner already call the service layer
   in-process (`validate_workspace`, `run_full_health_audit`,
@@ -1202,7 +1215,7 @@ duplicate. Run `lem-env validate` to check.
 - Tests: two new `stream_command` tests (separate streams, launch error); the
   hook and bug-report tests patch `run_command_simple`.
 
-### v16.9.46 - Size Gates Enforced
+### [v16.9.46]
 
 - The ruff ignores for `PLR0912`, `PLR0913` and `PLR0915` are removed from
   `pyproject.toml`, and the eight `too-many-*` disables are removed from
@@ -1230,7 +1243,7 @@ duplicate. Run `lem-env validate` to check.
   `EventPublisher.step`. `docs_dir` has a docstring, and a long test line is
   wrapped.
 
-### v16.9.45 - Validation and Drift Helpers
+### [v16.9.45]
 
 - `validation/domain/datasets.audit_dataset_manifests` (21 branches) checks each
   YAML manifest through one helper, `_yaml_mapping_violations` (parse error,
@@ -1243,7 +1256,7 @@ duplicate. Run `lem-env validate` to check.
 - `health/drift.compute_version_drift` (14 branches, 23 locals) builds one entry
   per shared package with `_drift_entry` and `_pin_info`.
 
-### v16.9.44 - Install Step, pip Streaming and Bootstrap Cleanup
+### [v16.9.44]
 
 - `pipeline/install.install_packages` (17 branches, 57 statements) becomes a
   loop over three sub-generators: `_install_node`, `_install_python` and
@@ -1261,7 +1274,7 @@ duplicate. Run `lem-env validate` to check.
   install instructions from the `REMEDIATION` table via `remediation_for`, which
   replaces five per-OS `if`/`elif` chains. The instructions are unchanged.
 
-### v16.9.43 - System Probe Split
+### [v16.9.43]
 
 - `env_manager/system_probe.py` (540 lines) is split into the
   `env_manager/probe/` package: `models.py` (`HardwareProfile`,
@@ -1281,7 +1294,7 @@ duplicate. Run `lem-env validate` to check.
   DirectML, CPU) is `detect_accelerators` instead of nested `if`/`else` in
   `probe_hardware`.
 
-### v16.9.42 - Dependency Resolver Split
+### [v16.9.42]
 
 - `env_manager/dependency_resolver.py` (585 lines) is split into the
   `env_manager/resolver/` package: `models.py` (`OutdatedPackage`, `normalize`,
@@ -1305,7 +1318,7 @@ duplicate. Run `lem-env validate` to check.
 - Tests patch pip in `env_manager.resolver.pip_json` and assert on the
   `lem_env.resolver` logger.
 
-### v16.9.41 - CLI Split into Views and Services
+### [v16.9.41]
 
 - `env_manager/cli.py` (632 lines, 292 now) keeps only argument parsing and the
   order of output. The Rich tables move to the new `env_manager/cli_views/`
@@ -1323,7 +1336,7 @@ duplicate. Run `lem-env validate` to check.
   statement and local-variable limits. Output and exit codes are unchanged. The
   `update` test patches `validate_project` in `env_manager.upgrade.verify`.
 
-### v16.9.40 - Updater Split
+### [v16.9.40]
 
 - `env_manager/updater.py` (790 lines) is split into the `env_manager/upgrade/`
   package: `models.py` (plan records, `UPGRADE_ORDER`, name helpers),
@@ -1345,7 +1358,7 @@ duplicate. Run `lem-env validate` to check.
   `_apply_batch_with_rollback` is `apply_batch_with_rollback`). Tests patch them
   in `env_manager.upgrade.apply` and `env_manager.upgrade.plan`.
 
-### v16.9.39 - Health Checker Split
+### [v16.9.39]
 
 - `env_manager/health_checker.py` (945 lines) is split into the
   `env_manager/health/` package: `models.py` (audit records, package-name
@@ -1359,7 +1372,7 @@ duplicate. Run `lem-env validate` to check.
   `normalize_package_name` stays, `_load_project_pins` is `load_project_pins`,
   `_OPENCV_VARIANTS_NORMALIZED` is `OPENCV_VARIANTS_NORMALIZED`).
 
-### v16.9.38 - Server Split into Routers
+### [v16.9.38]
 
 - `env_manager/server.py` (1012 lines) now only builds the app: lifespan, CORS
   and origin-guard middleware, the documentation-hub mount, and `include_router`
@@ -1378,7 +1391,7 @@ duplicate. Run `lem-env validate` to check.
 - Tests patch the module that owns a name (`api.state.update_jobs`,
   `api.routes_workspace._secrets_vault`, and so on) instead of `server`.
 
-### v16.9.37 - Orchestrator Split, One Implementation per Pipeline Step
+### [v16.9.37]
 
 - `env_manager/orchestrator.py` (1151 lines) kept two copies of every step: one
   inside `run_clean_install_pipeline` and one per `_single_step_*` method. Both
@@ -1403,7 +1416,7 @@ duplicate. Run `lem-env validate` to check.
   `execute_safe_upgrades` take an `Emit` called as `emit(status, msg, *,
   data=None, is_progress=False)` instead of a six-argument callback.
 
-### v16.9.36 - Validator Split into Pluggable Gates, New Gates (R6, D-16)
+### [v16.9.36]
 
 - `env_manager/validator.py` (1704 lines) is split along its responsibilities
   into the `env_manager/validation/` package: `models.py` (violation and report
@@ -1435,7 +1448,7 @@ duplicate. Run `lem-env validate` to check.
 - New tests: `tests/test_validation_gates.py`. `tests/test_cli.py` stubs
   external gates by filtering the registry on `Gate.external`.
 
-### v16.9.35 - Review Remediation Status
+### [v16.9.35]
 
 - `REVIEW_REPORT.md` has a new "Remediation Status" section. It maps every
   Medium and Low finding (D-10 to D-20) to the commit that fixed it, or says why
@@ -1444,7 +1457,7 @@ duplicate. Run `lem-env validate` to check.
   that step L7 will move into one registry.
 - The v16.9.34 entry no longer spells out an absolute Windows path.
 
-### v16.9.34 - Contract and Hygiene Fixes (D-20)
+### [v16.9.34]
 
 - Dead code removed: the never-fed `_event_queue` and its drain task in
   `server.py`, and the unused `create_safe_upgrade_plan`, `apply_safe_upgrades`,
@@ -1462,7 +1475,7 @@ duplicate. Run `lem-env validate` to check.
   version query quotes the path with `system_probe.ps_quote`, which escapes `'`.
 - New tests: `tests/test_hygiene.py`.
 
-### v16.9.33 - Launcher Completes D-19
+### [v16.9.33]
 
 - `lemgendary_env_manager.ps1` accepts every `lem-env` command (`clean`,
   `setup-hooks` and `hooks` were missing from its `ValidateSet`) and passes the
@@ -1475,7 +1488,7 @@ duplicate. Run `lem-env validate` to check.
   `http://127.0.0`).
 - New tests: `tests/test_launcher.py`.
 
-### v16.9.32 - Python 3.12 Contract and Cross-Platform Git Hooks (D-17, D-18)
+### [v16.9.32]
 
 - `requires-python` is now `>=3.12`, matching the code (`Path.walk`,
   `shutil.rmtree(onexc=...)`, `datetime.UTC`), Ruff's `target-version`, and
@@ -1495,7 +1508,7 @@ duplicate. Run `lem-env validate` to check.
   Windows checkout.
 - New tests: `tests/test_hooks.py`, `tests/test_python_contract.py`.
 
-### v16.9.31 - One Validation Set, Fail-Closed Gates (D-15, D-16)
+### [v16.9.31]
 
 - `lem-env validate` and `POST /api/validate` share
   `validator.validate_workspace` and `validator.VALIDATION_TARGETS`, so both
@@ -1514,7 +1527,7 @@ duplicate. Run `lem-env validate` to check.
 - Tests that run `validate` stub the external linters, so they do not depend on
   installed tools. New tests: `tests/test_validator_fail_closed.py`.
 
-### v16.9.30 - Enforced Subprocess Timeouts and a Safe Clean (D-13, D-14)
+### [v16.9.30]
 
 - New `utils.stream_process_lines(proc, timeout)` drains stdout and stderr on
   reader threads against one deadline. A child that hangs, with or without
@@ -1528,7 +1541,7 @@ duplicate. Run `lem-env validate` to check.
   both skip Node projects. The API now runs the purge off the event loop.
 - New tests: `tests/test_process_and_clean.py`.
 
-### v16.9.29 - Pipeline State and Drift Matrix Fixes (D-11, D-12)
+### [v16.9.29]
 
 - Every entry in `recent_events` (`GET /api/pipeline/status`, WebSocket replay)
   now carries a `timestamp`. Events go through `server.record_event`, which adds
@@ -1550,7 +1563,7 @@ duplicate. Run `lem-env validate` to check.
 - New tests: `tests/test_pipeline_state.py`,
   `tests/test_drift_normalization.py`.
 
-### v16.9.28 - Apply Exactly the Vetted Plan (D-10)
+### [v16.9.28]
 
 - Upgrades install `name==latest_version` for each vetted candidate instead of
   an unpinned `pip install --upgrade`, so the apply phase can no longer pick up
@@ -1570,7 +1583,7 @@ duplicate. Run `lem-env validate` to check.
   of probing the hardware again.
 - New tests: `tests/test_apply_plan.py`.
 
-### v16.9.27 - Ruff Clean
+### [v16.9.27]
 
 - `ruff check .` reports 0 diagnostics (it reported 360). The only Ruff ignores
   left are the size checks `PLR0912`, `PLR0913` and `PLR0915`, which go with the
@@ -1585,7 +1598,7 @@ duplicate. Run `lem-env validate` to check.
 - The test stub for the pipeline `emit` callback takes `data` and `is_progress`
   as keyword-only arguments, like the real callback.
 
-### v16.9.26 - Pyright Covers the Tests
+### [v16.9.26]
 
 - Pyright 1.1.414 (basic mode, no overrides) reports 0 errors on `env_manager/`.
   `[tool.pyright] include` now also lists `tests`, and the 6 errors found there
@@ -1594,7 +1607,7 @@ duplicate. Run `lem-env validate` to check.
   helper is annotated (`username: str | None`), and the CORS wiring test narrows
   `allow_origins` to a list before using it.
 
-### v16.9.25 - Docstrings Required
+### [v16.9.25]
 
 - `missing-docstring` is removed from the `.pylintrc` disable list. The 195
   public functions, methods and classes that lacked one (62 in `env_manager/`,
@@ -1607,7 +1620,7 @@ duplicate. Run `lem-env validate` to check.
   their state. The same drift check runs on every `lem-env sync`, which refuses
   to write a manifest that would downgrade a sibling.
 
-### v16.9.24 - Line Length Enforced
+### [v16.9.24]
 
 - `line-too-long` is removed from the `.pylintrc` disable list; all 66 lines
   over 100 characters (pylint `C0301`, Ruff `E501`) are wrapped.
@@ -1619,7 +1632,7 @@ duplicate. Run `lem-env validate` to check.
 - Over-long docstrings in `validator.py` and `cli.py` are rewritten to say what
   the function checks.
 
-### v16.9.23 - Magic Numbers Named (Ruff PLR2004)
+### [v16.9.23]
 
 - `PLR2004` is removed from the Ruff `ignore` list; its 27 hits are fixed.
   Thresholds are named module constants with a one-line docstring (`MIN_PYTHON`,
@@ -1638,7 +1651,7 @@ duplicate. Run `lem-env validate` to check.
 - Still ignored until the module splits in step L8: `PLR0912`, `PLR0913`,
   `PLR0915` (size checks).
 
-### v16.9.22 - Launcher Error Handling (D-19)
+### [v16.9.22]
 
 - **`lemgendary_env_manager.ps1`** no longer uses `-ErrorAction
   SilentlyContinue`. Removing a broken `.venv` and finding the global Python
@@ -1650,7 +1663,7 @@ duplicate. Run `lem-env validate` to check.
   which stops on a non-zero exit code; the non-interactive passthrough exits
   with the CLI's exit code instead of always `0`.
 
-### v16.9.21 - Hermetic Tests and One Workspace Root
+### [v16.9.21]
 
 - **`env_manager/workspace.py`** is now the only place that derives the
   workspace root (`workspace_root()`, `ENV_MANAGER_DIR`). The 19 copies of
@@ -1671,7 +1684,7 @@ duplicate. Run `lem-env validate` to check.
   `test_project_option_scopes_plan_and_apply` now pass whatever state the
   sibling repos are in. New `tests/test_workspace.py` covers root resolution.
 
-### v16.9.20 - Lint Configuration Suppressions Removed
+### [v16.9.20]
 
 - **`.pylintrc` (ROBOTS.md zero configuration-suppression rule)**: 38 of the 48
   disabled checks are enabled again, and the code they hid is fixed. Still
@@ -1713,7 +1726,7 @@ duplicate. Run `lem-env validate` to check.
   duplicated the `[tool.pyright]` table in `pyproject.toml` and is deleted, so
   `pyproject.toml` is the single pyright configuration.
 
-### v16.9.19 - Narrow, Logged Exception Handling and One Version
+### [v16.9.19]
 
 - **No silent exception handlers (ROBOTS.md zero-swallow rule)**: every `except
   Exception`, `except ...: pass` and silent `continue`/default in `env_manager/`
@@ -1770,7 +1783,7 @@ duplicate. Run `lem-env validate` to check.
   every one against the README title.
 - Tests: `tests/test_orchestrator.py` updated for the `PipProgress` signature.
 
-### v16.9.18 - Bug Report Endpoint
+### [v16.9.18]
 
 - **`POST /api/bug-report` (FIX_PLAN Phase 4 backend)**: the bug reporter
   backend now lives in the env manager. It validates the multipart form with
@@ -1797,7 +1810,7 @@ duplicate. Run `lem-env validate` to check.
   size limits, magic-byte mismatch, adapter failures, no absolute path in the
   response or mail body.
 
-### v16.9.17 - Correct Upgrade Routing and Scoped Updates
+### [v16.9.17]
 
 - **Pipeline Step 5 routing (review finding D-08)**:
   - Project discovery now records `has_npm_manifest` (a `package.json` is
@@ -1818,7 +1831,7 @@ duplicate. Run `lem-env validate` to check.
   routing with mocked upgrade functions; `update --project` scope; unknown
   project) and `tests/test_readme_version.py`.
 
-### v16.9.16 - Manifest Downgrade Guard and Clean pip JSON
+### [v16.9.16]
 
 - **Manifest Single Source of Truth (review finding D-06)**:
   - Decision: the central `requirements/` files are the single source of truth
@@ -1860,7 +1873,7 @@ duplicate. Run `lem-env validate` to check.
   siblings) and `tests/test_pip_json_parsing.py` (9, including a real child
   process writing JSON to stdout and warnings to stderr). 95 pass.
 
-### v16.9.15 - Non-Blocking Updates and Liveness Probe
+### [v16.9.15]
 
 - **Background Safe Updates (review finding D-04)**:
   - `POST /api/update` no longer waits for the upgrade inside the request
@@ -1888,7 +1901,7 @@ duplicate. Run `lem-env validate` to check.
   gives `409`, `project` reaches the plan builder, failures release the lock,
   `/api/ping` never calls the audit.
 
-### v16.9.14 - Non-Destructive Pipeline by Default
+### [v16.9.14]
 
 - **Pipeline `clean` Opt-In (review finding D-03)**:
   - `PipelineOrchestrator.run_clean_install_pipeline` now defaults to
@@ -1908,7 +1921,7 @@ duplicate. Run `lem-env validate` to check.
   `clean=True` does (all destructive functions mocked); `RunPipelineRequest`
   defaults and `/api/pipeline/run` forwarding of `clean`.
 
-### v16.9.13 - Masked, Write-Only Secrets Vault
+### [v16.9.13]
 
 - **Masked Secrets API (`env_manager.secrets_vault`)**:
   - `GET /api/secrets` no longer returns secret values. Each item carries
@@ -1942,7 +1955,7 @@ duplicate. Run `lem-env validate` to check.
   validation with kept values, no plaintext in responses and propagation
   reporting.
 
-### v16.9.12 - Browser Origin Guard & Closed CORS Allow-List
+### [v16.9.12]
 
 - **Origin Guard Middleware (`env_manager.security`)**:
   - New `origin_guard_middleware` refuses (HTTP 403) any request whose `Origin`
@@ -1965,7 +1978,7 @@ duplicate. Run `lem-env validate` to check.
   origins, write header rules, CORS preflight, WebSocket handshakes and the real
   app wiring.
 
-### v16.9.11 - Graceful Server Shutdown & Stop Service Lifecycle Unlocking
+### [v16.9.11]
 
 - **Graceful Orchestrator Shutdown Endpoint (`env_manager.server`)**:
   - Implemented `POST /api/shutdown` endpoint to allow operators to trigger
@@ -1981,7 +1994,7 @@ duplicate. Run `lem-env validate` to check.
     `service_manager.py` (import placement, line lengths, positional argument
     limits, and exception handling), restoring clean zero-warning compliance.
 
-### v16.9.10 - Pipeline Step 5 Safe Dependency Upgrade Execution
+### [v16.9.10]
 
 - **Automated Bottom-Up Safe Upgrades in Pipeline Step 5
   (`env_manager.orchestrator`)**:
@@ -1992,7 +2005,7 @@ duplicate. Run `lem-env validate` to check.
   - Synchronizes centralized requirement manifests with updated dependency
     versions following successful upgrades.
 
-### v16.9.9 - Validation Suite Hardening & Cross-Project Changelog Audit
+### [v16.9.9]
 
 - **Automated Changelog Enforcement
   (env_manager.validator._audit_readme_changelog)**:

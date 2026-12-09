@@ -52,6 +52,20 @@
       "websocket_path": "/api/ws/logs",
       "app_import": "training.server.app:app",
       "log_dir": ".lemtrain_server"
+    },
+    {
+      "id": "ailemgend",
+      "aliases": [
+        "ailemgend",
+        "ai-helper"
+      ],
+      "project": "AILemGend",
+      "port": 8300,
+      "health_path": "/api/health",
+      "liveness_path": "/api/ping",
+      "websocket_path": "/ws/chat",
+      "app_import": "server:app",
+      "log_dir": ".ailemgend_server"
     }
   ],
   "projects": [
@@ -101,6 +115,18 @@
       "git_hooked": true,
       "requirements_manifest": null,
       "npm_manifest": "lemgendary-ai-studio-gui.package.json",
+      "legacy_folders": []
+    },
+    {
+      "folder": "AILemGend",
+      "display_name": "LemGendary AILemGend",
+      "kind": "python",
+      "managed": true,
+      "validated": true,
+      "upgrade_order": 5,
+      "git_hooked": true,
+      "requirements_manifest": "requirements-ailemgend.txt",
+      "npm_manifest": null,
       "legacy_folders": []
     },
     {
