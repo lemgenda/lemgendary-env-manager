@@ -17,7 +17,7 @@ _PID_PRIMARY_A = 12345
 _PID_PRIMARY_B = 67890
 _PID_ESTABLISHED = 99999
 _PID_ALT = 11111
-_EXPECTED_OTHER_SERVICES_COUNT = 2
+_EXPECTED_OTHER_SERVICES_COUNT = len(ecosystem().services) - 1
 
 
 def test_parse_netstat_pids_matches_various_formats() -> None:
@@ -73,6 +73,7 @@ def test_stop_all_services_stops_non_self_services() -> None:
         assert len(results) == _EXPECTED_OTHER_SERVICES_COUNT
         assert "dataset-compiler" in results
         assert "training-suite" in results
+        assert "ailemgend" in results
         assert "env-manager" not in results
         assert mock_stop.call_count == _EXPECTED_OTHER_SERVICES_COUNT
 

@@ -35,7 +35,6 @@ def test_permissive_license_zero_agpl() -> None:
         "httpx2",
         "yamllint",
         "pydantic",
-        "bs4",
     ],
 )
 def test_import_dependencies_zero_warnings(pkg_name: str) -> None:

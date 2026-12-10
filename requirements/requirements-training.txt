@@ -30,8 +30,6 @@ torch-fidelity==0.4.0
 onnxruntime-gpu==1.32.0; sys_platform == 'linux' or sys_platform == 'linux2'
 onnxruntime-directml==1.24.4; sys_platform == 'win32'
 onnx==1.23.2
-onnxsim==0.8.1
-onnxconverter-common==1.16.0
 onnxscript==0.7.2
 kaggle==2.2.5
 kagglehub==1.0.3
@@ -41,6 +39,7 @@ fastapi==0.166.0
 uvicorn==0.56.0
 pydantic==2.14.4
 typer==0.29.3
+rich==15.0.0
 click==8.5.1
 MetaTrader5==5.0.6231; sys_platform == 'win32'
 pandas-ta-classic==0.9.0
@@ -48,17 +47,18 @@ httpx2==2.18.1
 webdataset==1.0.2
 litdata==0.2.78
 zstandard==0.26.0
+filelock==4.4.1
 jsonschema==4.26.0
 ruff==0.17.6
 pyright==1.1.414
-pylint==4.1.5
+pylint==4.2.0
 pytest==9.2.0
 types-PyYAML==6.0.12.20261206
 types-psutil==7.2.2.20261206
 types-tqdm==4.70.0.20261204
 types-jsonschema==4.26.0.20261006
 scipy-stubs==1.18.1.1
-boto3==1.44.21
-botocore==1.44.21
+boto3==1.44.22
+botocore==1.44.22
 jmespath==1.1.0
 six==1.17.0

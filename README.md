@@ -1,4 +1,4 @@
-# LemGendary Environment Manager (v16.9.97-STABLE)
+# LemGendary Environment Manager (v16.9.99-STABLE)
 
 > **Autonomous Environment Governance and Sidecar Service for LemGendary AI
 > Suite.**
@@ -379,6 +379,28 @@ duplicate. Run `lem-env validate` to check.
 
 <!-- markdownlint-disable MD024 -->
 ## Changelog
+
+### [v16.9.99] - 2026-12-10
+
+#### Features & Architecture
+
+- **[FEAT] Resolver: Co-Dependent Pair Upgrade Vetting**
+  (`env_manager/resolver/classify.py`)
+  - **Mechanism**: Added `pylint`/`astroid`, `gradio`/`gradio-client`, and
+    `transformers`/`tokenizers` pairs to `CO_DEPENDENT_PAIRS` so mutually
+    constraining packages are vetted together in lockstep.
+  - **Control Planes**: CLI `lem-env update`, API `POST /api/upgrade`
+  - **Invariants & Config**: Reverse-dependency exclusions apply only when the
+    co-dependent twin is also in the candidate batch.
+  - **Status**: `ACTIVE`
+
+- **[FEAT] Manifests: Dependency Cleanup & Lockstep Sync**
+  (`requirements/requirements-env-manager.txt`)
+  - **Mechanism**: Removed unused `beautifulsoup4`, added `uv==0.13.13`,
+    upgraded `pylint==4.2.0` / `astroid==4.4.1`, and aligned `pyproject.toml`.
+  - **Control Planes**: CLI `lem-env sync`
+  - **Invariants & Config**: `pip check` clean; `uv.lock` stub removed.
+  - **Status**: `ACTIVE`
 
 ### [v16.9.98] - 2026-12-09
 

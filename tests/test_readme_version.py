@@ -27,7 +27,7 @@ class TestReadmeVersion(unittest.TestCase):
         """The README title version equals the newest changelog entry."""
         text = README.read_text(encoding="utf-8")
         header = re.search(r"^# .*\(v(\d+\.\d+\.\d+)", text, re.MULTILINE)
-        latest = re.search(r"^### v(\d+\.\d+\.\d+)", text, re.MULTILINE)
+        latest = re.search(r"^### \[?v(\d+\.\d+\.\d+)\]?", text, re.MULTILINE)
         if header is None or latest is None:
             self.fail("README needs a versioned title and a changelog entry")
         self.assertEqual(header.group(1), latest.group(1))

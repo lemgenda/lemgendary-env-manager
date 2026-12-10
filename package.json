@@ -1,6 +1,6 @@
 {
   "name": "lemgendary-env-manager",
-  "version": "16.9.97",
+  "version": "16.9.99",
   "description": "LemGendary Environment Manager - Authoritative Toolchain and Validation Hub",
   "private": true,
   "scripts": {
@@ -12,7 +12,7 @@
   },
   "devDependencies": {
     "eslint": "^10.16.0",
-    "html-validate": "^11.25.0",
+    "html-validate": "^11.27.0",
     "markdownlint-cli": "^0.50.1",
     "pa11y": "^10.0.0",
     "typescript": "^7.0.2"

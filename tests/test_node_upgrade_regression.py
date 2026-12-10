@@ -65,15 +65,22 @@ def test_eslint_flat_config_support_on_upgrade() -> None:
 
 
 def test_no_peer_dependency_downgrade_violations() -> None:
-    """Verify GUI peer dependencies do not violate critical typescript/react constraints."""
+    """Verify GUI peer dependencies align with TypeScript v7, Oxlint, and React v19."""
     root = _workspace_root()
     gui_pkg = json.loads(
         (root / "lemgendary-ai-studio-gui" / "package.json").read_text(encoding="utf-8")
     )
-    ts_spec = gui_pkg["devDependencies"].get("typescript", "")
-    assert ts_spec.startswith("^5."), (
-        f"typescript in GUI must remain on v5.x to support typescript-eslint v8, got: {ts_spec}"
+    dev_deps = gui_pkg["devDependencies"]
+    ts_spec = dev_deps.get("typescript", "")
+    assert ts_spec.startswith("^7."), (
+        f"typescript in GUI must remain on v7.x to match oxlint/tsgolint, got: {ts_spec}"
     )
+    assert "oxlint" in dev_deps, "oxlint must be present in GUI devDependencies"
+    assert "oxlint-tsgolint" in dev_deps, "oxlint-tsgolint must be present in GUI devDependencies"
+    for obsolete_pkg in ("eslint-plugin-react", "eslint-plugin-jsx-a11y"):
+        assert obsolete_pkg not in dev_deps, (
+            f"Obsolete conflicting package {obsolete_pkg} must not be in GUI devDependencies"
+        )
 
     react_spec = gui_pkg["dependencies"].get("react", "")
     assert react_spec.startswith("^19."), (

@@ -30,6 +30,13 @@ CO_DEPENDENT_PAIRS: dict[str, set[str]] = {
     "httpcore": {"httpx"},
     "httpx2": {"httpcore2"},
     "httpcore2": {"httpx2"},
+    "pylint": {"astroid"},
+    "astroid": {"pylint"},
+    "gradio": {"gradio-client", "gradio_client"},
+    "gradio-client": {"gradio"},
+    "gradio_client": {"gradio"},
+    "transformers": {"tokenizers"},
+    "tokenizers": {"transformers"},
 }
 """Tightly coupled packages that must be upgraded in lockstep."""
 

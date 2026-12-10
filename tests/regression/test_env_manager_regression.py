@@ -2,6 +2,7 @@
 
 import shutil
 import sys
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -9,6 +10,8 @@ import jsonschema
 from pydantic import BaseModel, Field, ValidationError
 import pytest
 
+from env_manager.resolver.models import OutdatedPackage
+from env_manager.resolver.classify import _Context, _Verdicts, _reverse_dep_survivors
 from env_manager.resolver.reverse_deps import check_reverse_deps
 from env_manager.utils import run_command_simple
 
@@ -99,3 +102,25 @@ def test_upstream_upper_bound_cap_handling() -> None:
     # Installed candidate 1.3.0 satisfies the constraint
     satisfied = check_reverse_deps("mpmath", "1.3.0", reverse_deps)
     assert satisfied is None
+
+
+def test_co_dependent_pylint_astroid_upgrade_allowed() -> None:
+    """Verify pylint and astroid survive reverse-dep checks when upgraded together."""
+    ctx = _Context(
+        project_dir=Path("."),
+        current_state={"pylint": "4.1.5", "astroid": "4.4.0"},
+        reverse_deps={"astroid": [("pylint", "<=4.4,>=4.3.4")]},
+        cuda_index_url=None,
+    )
+    candidates = [
+        OutdatedPackage(
+            name="pylint", current_version="4.1.5", latest_version="4.2.0", package_type="wheel"
+        ),
+        OutdatedPackage(
+            name="astroid", current_version="4.4.0", latest_version="4.4.1", package_type="wheel"
+        ),
+    ]
+    verdicts = _Verdicts()
+    survivors = _reverse_dep_survivors(ctx, candidates, verdicts)
+    assert [p.name for p in survivors] == ["pylint", "astroid"]
+    assert not verdicts.blocked
