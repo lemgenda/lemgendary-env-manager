@@ -59,7 +59,7 @@
         "ailemgend",
         "ai-helper"
       ],
-      "project": "AILemGend",
+      "project": "lemgendary-ai-helper",
       "port": 8300,
       "health_path": "/api/health",
       "liveness_path": "/api/ping",
@@ -118,8 +118,8 @@
       "legacy_folders": []
     },
     {
-      "folder": "AILemGend",
-      "display_name": "LemGendary AILemGend",
+      "folder": "lemgendary-ai-helper",
+      "display_name": "LemGendary AI Helper",
       "kind": "python",
       "managed": true,
       "validated": true,

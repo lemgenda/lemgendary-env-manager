@@ -2043,6 +2043,8 @@ duplicate. Run `lem-env validate` to check.
 
 ### v16.9.8 — Dependency Resolver Diagnostic Precision and Extras-Marker Guard
 
+- Upgraded package(s) for the lemgendary-ai-helper.
+
 - **Actionable Blocker Diagnostics
   (`env_manager.dependency_resolver._diagnose_pinned_reason`)** — Replaced the
   generic `"kept pinned by another installed package's requirement"` blocker
