@@ -41,7 +41,6 @@ types-PyYAML==6.0.12.20261206
 types-psutil==7.2.2.20261206
 types-tqdm==4.70.0.20261204
 types-jsonschema==4.26.0.20261006
-scipy-stubs==1.18.1.1
 litdata==0.2.78
 zstandard==0.26.0
 boto3==1.44.22

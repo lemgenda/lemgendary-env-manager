@@ -380,6 +380,22 @@ duplicate. Run `lem-env validate` to check.
 <!-- markdownlint-disable MD024 -->
 ## Changelog
 
+### [v16.9.100] - 2026-12-11
+
+#### Pathologies & Remediations
+
+- **[PATHOLOGY-NEW] Kaggle `pip install` `ResolutionImpossible` via
+  `scipy-stubs`** (`requirements/requirements-training.txt`,
+  `requirements/requirements-datasets.txt`)
+  - **Symptom / Recognition**: Kaggle Step 4 `pip install` failed with
+    `ResolutionImpossible` between `numpy==2.6.0rc1` and
+    `optype[numpy]==0.15.0`.
+  - **Root Cause**: Dev-only type stub `scipy-stubs==1.18.1.1` was pinned in
+    runtime manifests and transitively pulled `optype[numpy]==0.15.0`.
+  - **Remediation**: Removed `scipy-stubs==1.18.1.1` from
+    `requirements-training.txt` and `requirements-datasets.txt`.
+  - **Verification**: Manifest inspection (`Select-String` 0 matches).
+
 ### [v16.9.99] - 2026-12-10
 
 #### Features & Architecture
