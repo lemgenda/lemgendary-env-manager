@@ -380,6 +380,27 @@ duplicate. Run `lem-env validate` to check.
 <!-- markdownlint-disable MD024 -->
 ## Changelog
 
+### [v16.9.101] - 2026-12-13
+
+#### Pathologies & Remediations
+
+- **[PATHOLOGY-NEW] Sequential Sidecar Startup Queue & Full-Log Tail Read**
+  (`env_manager/service_manager.py`)
+  - **Symptom / Recognition**: On GUI launch, `training-suite` (port `8200`)
+    stayed `OFFLINE` during startup while earlier sidecars finished booting,
+    and `_read_log_tail()` loaded multi-hundred-MB `service_stderr.log` files
+    into memory.
+  - **Root Cause**: `start_all_services()` invoked `start_service()`
+    sequentially in a loop (blocking until each sidecar passed its health check
+    before spawning the next), and `_read_log_tail()` called `path.read_text()`
+    on the entire log file.
+  - **Remediation**: Parallelized `start_all_services()` with
+    `concurrent.futures.ThreadPoolExecutor` so all offline sidecars launch
+    concurrently, and updated `_read_log_tail()` to seek to the tail bytes of
+    the log file.
+  - **Verification**: `python -m py_compile`, `ruff check`, and
+    `pytest tests/test_service_manager.py` (5/5 passed).
+
 ### [v16.9.100] - 2026-12-11
 
 #### Pathologies & Remediations

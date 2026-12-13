@@ -7,6 +7,7 @@ Dataset Compiler Suite and Model Training Suite).
 
 from __future__ import annotations
 
+import concurrent.futures
 import http.client
 import os
 import socket
@@ -152,7 +153,13 @@ def _read_log_tail(path: Path, limit: int = 500) -> str:
     if not path.exists():
         return ""
     try:
-        return path.read_text(encoding="utf-8", errors="replace")[-limit:]
+        size = path.stat().st_size
+        read_bytes = max(limit * 4, 4096)
+        with path.open("rb") as fh:
+            if size > read_bytes:
+                fh.seek(size - read_bytes)
+            data = fh.read()
+        return data.decode("utf-8", errors="replace")[-limit:]
     except OSError as exc:
         _log.warning("Cannot read %s: %s", path, exc)
         return f"(log unreadable: {exc})"
@@ -481,11 +488,16 @@ def stop_service(service_id: str) -> dict[str, Any]:
 
 
 def start_all_services() -> dict[str, Any]:
-    """Start all offline ecosystem sidecars."""
+    """Start all offline ecosystem sidecars concurrently."""
+    targets = [svc.id for svc in ecosystem().services if svc.id != SELF_SERVICE_ID]
+    if not targets:
+        return {}
     results: dict[str, Any] = {}
-    for svc in ecosystem().services:
-        if svc.id != SELF_SERVICE_ID:
-            results[svc.id] = start_service(svc.id)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(targets)) as pool:
+        future_map = {pool.submit(start_service, svc_id): svc_id for svc_id in targets}
+        for future in concurrent.futures.as_completed(future_map):
+            svc_id = future_map[future]
+            results[svc_id] = future.result()
     return results
 
 
