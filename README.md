@@ -380,6 +380,15 @@ duplicate. Run `lem-env validate` to check.
 <!-- markdownlint-disable MD024 -->
 ## Changelog
 
+### [v16.9.102] - 2026-12-16
+
+- **[FEAT] Staged-File Validation Mode (`lem-env validate --staged`)**
+  (`env_manager/cli.py`, `env_manager/validator.py`)
+  - Added `--staged` to `lem-env validate` to scope file-level checks
+    (`compile_errors`, `emoji_violations`, `LINT`, `YAML`, `JSON`, `HTML`,
+    `WCAG`) to git-staged files while keeping project-wide `Domain` checks
+    (such as `README.md` changelog sync) intact.
+
 ### [v16.9.101] - 2026-12-13
 
 #### Pathologies & Remediations

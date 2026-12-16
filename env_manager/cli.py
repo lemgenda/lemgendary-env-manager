@@ -276,22 +276,26 @@ def sync(
 @app.command()
 def validate(
     project: str | None = typer.Option(None, "--project", "-p", help="Target specific project"),
+    staged: bool = typer.Option(
+        False,
+        "--staged",
+        help="Scope file checks to git-staged files while keeping project-wide domain checks",
+    ),
 ):
-    """Run full validation.
+    """Run full validation (or staged-file validation with ``--staged``).
 
     Checks: py_compile, zero-emoji, ESLint, TS, markdownlint, yamllint, W3C, WCAG 2.2 AA.
     """
+    mode = "staged-file + domain compliance suite" if staged else "full compliance suite"
     if project:
-        console.print(
-            f"[bold cyan]Validating project '{project}' (full compliance suite)...[/bold cyan]"
-        )
+        console.print(f"[bold cyan]Validating project '{project}' ({mode})...[/bold cyan]")
     else:
-        console.print("[bold cyan]Validating all projects (full compliance suite)...[/bold cyan]")
+        console.print(f"[bold cyan]Validating all projects ({mode})...[/bold cyan]")
     base_dir = workspace_root()
     node_projects = {p.folder for p in ecosystem().validated_projects() if p.is_node}
 
     table = summary_table()
-    reports = validate_workspace(base_dir, project)
+    reports = validate_workspace(base_dir, project, staged=staged)
     for proj_name, rep in reports.items():
         table.add_row(*summary_row(proj_name, rep, proj_name in node_projects))
         if not rep.passed:

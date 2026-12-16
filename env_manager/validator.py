@@ -11,8 +11,10 @@ This module also keeps the public names that callers import from
 ``env_manager.validator``.
 """
 
+import subprocess
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 from env_manager.ecosystem import ecosystem
 from env_manager.validation import registry
@@ -54,8 +56,35 @@ def run_domain_verification(project_dir: Path) -> list[FileValidationViolation]:
     return run_gates(ProjectContext(project_dir), domain)[Bucket.DOMAIN]
 
 
+def _staged_paths(project_dir: Path) -> set[Path]:
+    """Return resolved paths of git-staged files in ``project_dir``."""
+    proc = subprocess.run(
+        ["git", "-C", str(project_dir), "diff", "--cached", "--name-only", "--diff-filter=ACMR"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        return set()
+    return {
+        (project_dir / line.strip()).resolve()
+        for line in proc.stdout.splitlines()
+        if line.strip()
+    }
+
+
+def _filter_staged(violations: list[Any], staged_set: set[Path]) -> list[Any]:
+    """Keep only violations whose file path is in ``staged_set``."""
+    kept: list[Any] = []
+    for v in violations:
+        raw = getattr(v, "file_path", None) or getattr(v, "file", None) or getattr(v, "path", None)
+        if raw and Path(raw).resolve() in staged_set:
+            kept.append(v)
+    return kept
+
+
 def validate_workspace(
-    base_dir: Path, project: str | None = None,
+    base_dir: Path, project: str | None = None, staged: bool = False,
 ) -> dict[str, ProjectValidationReport]:
     """Validate every validated project present under ``base_dir``, or only ``project``.
 
@@ -65,11 +94,11 @@ def validate_workspace(
     The one implementation behind the CLI and the API, so both check the
     same projects with the same ``is_node_project`` flags.
     """
-    return dict(iter_workspace_validation(base_dir, project))
+    return dict(iter_workspace_validation(base_dir, project, staged=staged))
 
 
 def iter_workspace_validation(
-    base_dir: Path, project: str | None = None,
+    base_dir: Path, project: str | None = None, staged: bool = False,
 ) -> Iterator[tuple[str, ProjectValidationReport]]:
     """Yield ``(folder, report)`` for each validated project, one at a time.
 
@@ -82,28 +111,55 @@ def iter_workspace_validation(
             continue
         project_dir = base_dir / name
         if project_dir.exists():
-            yield name, validate_project(project_dir, is_node_project=target.is_node)
+            yield name, validate_project(
+                project_dir, is_node_project=target.is_node, staged=staged
+            )
 
 
-def validate_project(project_dir: Path, is_node_project: bool = False) -> ProjectValidationReport:
-    """Execute the complete validation suite across all files in a project."""
+def validate_project(
+    project_dir: Path, is_node_project: bool = False, staged: bool = False,
+) -> ProjectValidationReport:
+    """Execute the validation suite across all files (or staged files) in a project."""
     scan = scan_sources(project_dir)
     found = run_gates(ProjectContext(project_dir, is_node_project))
+    compile_errors = scan.compile_errors
+    emoji_violations = scan.emoji_violations
+    lint_errors = found[Bucket.LINT]
+    yaml_errors = found[Bucket.YAML]
+    json_errors = found[Bucket.JSON]
+    html_errors = found[Bucket.HTML]
+    wcag_violations = found[Bucket.WCAG]
+
+    if staged:
+        staged_set = _staged_paths(project_dir)
+        compile_errors = _filter_staged(compile_errors, staged_set)
+        emoji_violations = _filter_staged(emoji_violations, staged_set)
+        lint_errors = _filter_staged(lint_errors, staged_set)
+        yaml_errors = _filter_staged(yaml_errors, staged_set)
+        json_errors = _filter_staged(json_errors, staged_set)
+        html_errors = _filter_staged(html_errors, staged_set)
+        wcag_violations = _filter_staged(wcag_violations, staged_set)
+
     passed = (
-        not scan.compile_errors
-        and not scan.emoji_violations
-        and not any(v for bucket, v in found.items() if bucket is not Bucket.WARNINGS)
+        not compile_errors
+        and not emoji_violations
+        and not lint_errors
+        and not yaml_errors
+        and not json_errors
+        and not html_errors
+        and not wcag_violations
+        and not found[Bucket.DOMAIN]
     )
     return ProjectValidationReport(
         project_name=project_dir.name,
         compiled_files_count=scan.compiled_files_count,
-        compile_errors=scan.compile_errors,
-        emoji_violations=scan.emoji_violations,
-        lint_errors=found[Bucket.LINT],
-        yaml_errors=found[Bucket.YAML],
-        json_errors=found[Bucket.JSON],
-        html_errors=found[Bucket.HTML],
-        wcag_violations=found[Bucket.WCAG],
+        compile_errors=compile_errors,
+        emoji_violations=emoji_violations,
+        lint_errors=lint_errors,
+        yaml_errors=yaml_errors,
+        json_errors=json_errors,
+        html_errors=html_errors,
+        wcag_violations=wcag_violations,
         domain_errors=found[Bucket.DOMAIN],
         passed=passed,
         warnings=found[Bucket.WARNINGS],
