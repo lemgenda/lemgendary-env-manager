@@ -30,6 +30,18 @@ from env_manager.venv_manager import get_venv_python_path
 from env_manager.workspace import workspace_root
 
 _log = get_logger(__name__)
+_START_LOCKS_GUARD = threading.Lock()
+_START_LOCKS: dict[str, threading.Lock] = {}
+
+
+def _service_lock(service_id: str) -> threading.Lock:
+    """Return a per-service startup lock to prevent concurrent double-spawns."""
+    with _START_LOCKS_GUARD:
+        lock = _START_LOCKS.get(service_id)
+        if lock is None:
+            lock = threading.Lock()
+            _START_LOCKS[service_id] = lock
+        return lock
 
 STARTUP_TIMEOUT_S = 60.0
 """Seconds a sidecar may take to report healthy; cold PyTorch/CUDA imports can exceed 20s."""
@@ -317,19 +329,20 @@ def start_service(service_id: str) -> dict[str, Any]:
                 f"Known services: {[s.id for s in ecosystem().services]}"
             ),
         }
-    blocked = _preflight_service(svc)
-    if blocked is not None:
-        return blocked
-    python_exe = _resolve_service_python(_project_dir(svc))
-    if not python_exe.exists():
-        return {
-            "status": "error",
-            "message": (
-                f"Virtual environment python not found at {python_exe}. "
-                "Please initialize virtual environment before starting service."
-            ),
-        }
-    return _launch_service(svc, python_exe)
+    with _service_lock(service_id):
+        blocked = _preflight_service(svc)
+        if blocked is not None:
+            return blocked
+        python_exe = _resolve_service_python(_project_dir(svc))
+        if not python_exe.exists():
+            return {
+                "status": "error",
+                "message": (
+                    f"Virtual environment python not found at {python_exe}. "
+                    "Please initialize virtual environment before starting service."
+                ),
+            }
+        return _launch_service(svc, python_exe)
 
 
 def _kill_process_tree(pid: int) -> bool:

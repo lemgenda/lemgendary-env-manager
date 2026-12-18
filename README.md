@@ -380,6 +380,15 @@ duplicate. Run `lem-env validate` to check.
 <!-- markdownlint-disable MD024 -->
 ## Changelog
 
+### [v16.9.103] - 2026-12-18
+
+- **[FIX] Per-Service Startup Lock Against Double-Spawn Port Collisions**
+  (`env_manager/service_manager.py`)
+  - Added `_service_lock()` (`threading.Lock` per `service_id`) around
+    `_preflight_service()` and `_launch_service()` inside `start_service()` so
+    concurrent GUI start requests serialize and return `already_running`
+    instead of double-spawning `uvicorn` and failing with `[WinError 10048]`.
+
 ### [v16.9.102] - 2026-12-16
 
 - **[FEAT] Staged-File Validation Mode (`lem-env validate --staged`)**
