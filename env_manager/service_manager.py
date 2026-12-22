@@ -43,8 +43,8 @@ def _service_lock(service_id: str) -> threading.Lock:
             _START_LOCKS[service_id] = lock
         return lock
 
-STARTUP_TIMEOUT_S = 60.0
-"""Seconds a sidecar may take to report healthy; cold PyTorch/CUDA imports can exceed 20s."""
+STARTUP_TIMEOUT_S = 120.0
+"""Seconds a sidecar may take to report healthy on cold PyTorch/CUDA Windows imports."""
 
 
 def _name(svc: Service) -> str:
@@ -189,10 +189,15 @@ def _await_service_health(
     """
     port = svc.port
     name = _name(svc)
+    liveness_url = (
+        f"http://{ecosystem().identity.bind_host}:{port}{svc.liveness_path}"
+        if getattr(svc, "liveness_path", "")
+        else _health_url(svc)
+    )
     start_time = time.time()
     while time.time() - start_time < STARTUP_TIMEOUT_S:
         time.sleep(0.5)
-        if is_service_healthy(_health_url(svc)):
+        if is_service_healthy(liveness_url) or is_service_healthy(_health_url(svc)):
             return {
                 "status": "started",
                 "message": f"{name} started successfully on port {port}.",

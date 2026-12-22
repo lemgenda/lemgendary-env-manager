@@ -380,6 +380,15 @@ duplicate. Run `lem-env validate` to check.
 <!-- markdownlint-disable MD024 -->
 ## Changelog
 
+### [v16.9.105] - 2026-12-22
+
+- **[FIX] Sidecar Startup Liveness Probe & 120s Cold-Boot Headroom**
+  (`env_manager/service_manager.py`)
+  - Raised `STARTUP_TIMEOUT_S` from `60.0` to `120.0` for cold Windows
+    PyTorch/CUDA sidecar imports and probed `liveness_path` (`/api/ping`) in
+    `_await_service_health()` so concurrent GUI `/api/gui/models` scans cannot
+    starve the health probe and trigger false ghost-process termination.
+
 ### [v16.9.104] - 2026-12-22
 
 - **[FEAT] Weekly pip & npm Upgrade Availability Checker**
