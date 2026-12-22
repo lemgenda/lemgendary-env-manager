@@ -1,6 +1,7 @@
 """Read-only status routes: ping, health, drift, hardware, projects and npm."""
 
 import asyncio
+from pathlib import Path
 from typing import Any
 
 from fastapi import (
@@ -15,6 +16,7 @@ from env_manager.health.project import audit_project_health
 from env_manager.health_checker import run_full_health_audit
 from env_manager.npm_manager import audit_npm_workspaces
 from env_manager.system_probe import probe_hardware
+from env_manager.upgrade_checker import check_available_upgrades, dismiss_weekly_prompt
 from env_manager.venv_manager import discover_projects
 
 router = APIRouter()
@@ -148,3 +150,21 @@ async def get_npm():
     loop = asyncio.get_running_loop()
     npm_statuses = await loop.run_in_executor(None, audit_npm_workspaces)
     return [s.to_dict() for s in npm_statuses]
+
+
+@router.get("/api/upgrades/weekly-check")
+async def get_weekly_upgrades(force: bool = Query(default=False)):
+    """Check for available pip and npm upgrades when the weekly interval is due."""
+    workspace_root = Path(__file__).resolve().parents[3]
+    loop = asyncio.get_running_loop()
+    return await loop.run_in_executor(
+        None, lambda: check_available_upgrades(workspace_root, force=force)
+    )
+
+
+@router.post("/api/upgrades/dismiss")
+async def post_dismiss_weekly_upgrades():
+    """Dismiss the weekly upgrade prompt for another 7 days."""
+    workspace_root = Path(__file__).resolve().parents[3]
+    ts = dismiss_weekly_prompt(workspace_root)
+    return {"dismissed": True, "checked_at": ts}

@@ -380,6 +380,16 @@ duplicate. Run `lem-env validate` to check.
 <!-- markdownlint-disable MD024 -->
 ## Changelog
 
+### [v16.9.104] - 2026-12-22
+
+- **[FEAT] Weekly pip & npm Upgrade Availability Checker**
+  (`env_manager/upgrade_checker.py`, `env_manager/api/routes_status.py`,
+  `tests/test_upgrade_checker.py`)
+  - Added 7-day cadence upgrade probing (`uv pip list --outdated --format json`
+    and `npm outdated --json`) with `.lgd_server/upgrade_check_state.json`
+    persistence and `GET /api/upgrades/weekly-check` +
+    `POST /api/upgrades/dismiss` endpoints.
+
 ### [v16.9.103] - 2026-12-18
 
 - **[FIX] Per-Service Startup Lock Against Double-Spawn Port Collisions**
