@@ -17,6 +17,7 @@ from env_manager.upgrade.models import (
     pinned_specs,
 )
 from env_manager.upgrade.npm import apply_npm_update
+from env_manager.upgrade.pip_stream import stream_pip_install
 from env_manager.upgrade.torch_cuda import torch_installed, verify_torch_cuda_runtime
 from env_manager.utils import run_pip_with_recovery
 from env_manager.venv_manager import (
@@ -145,15 +146,52 @@ def apply_batch_with_rollback(
     return _rollback(project_dir, freeze, f"pip check failed ({check_msg})")
 
 
+def _apply_batch_streaming(
+    project: str,
+    project_dir: Path,
+    specs: list[str],
+    extra_index_url: str | None = None,
+) -> Generator[UpgradeEvent, None, tuple[bool, str, bool]]:
+    """Stream ``pip install`` progress events and roll back on install or check failure."""
+    if not is_venv_valid(project_dir) or not specs:
+        return True, "No packages to upgrade.", False
+    freeze = _snapshot_freeze(project_dir)
+    python_path = get_venv_python_path(project_dir)
+    extra_args = ["--extra-index-url", extra_index_url] if extra_index_url else None
+    ok, apply_msg = yield from stream_pip_install(
+        project, python_path, specs, extra_args=extra_args, timeout=1800,
+    )
+    if not ok:
+        return _rollback(project_dir, freeze, f"pip install failed ({apply_msg})")
+
+    check_ok, check_msg = _pip_check(project_dir)
+    if check_ok:
+        return True, apply_msg, False
+    return _rollback(project_dir, freeze, f"pip check failed ({check_msg})")
+
+
 def _apply_torch_candidates(
     project: str,
     p_dir: Path,
     cuda_index_url: str,
     torch_safe: list[OutdatedPackage],
-) -> Generator[UpgradeEvent, None, None]:
+) -> Generator[UpgradeEvent]:
     """Install the vetted torch-family versions from the CUDA index, with rollback."""
+    if not is_venv_valid(p_dir):
+        yield UpgradeEvent(
+            project=project, package="torch-family",
+            old_version="", new_version="", status="failed", message="invalid venv",
+        )
+        return
     freeze = _snapshot_freeze(p_dir)
-    ok, msg = _apply_torch_cuda_upgrade(p_dir, cuda_index_url, pinned_specs(torch_safe))
+    python_path = get_venv_python_path(p_dir)
+    ok, msg = yield from stream_pip_install(
+        project,
+        python_path,
+        pinned_specs(torch_safe),
+        extra_args=["--index-url", cuda_index_url],
+        timeout=2400,
+    )
     if ok:
         check_ok, check_msg = _pip_check(p_dir)
         if check_ok:
@@ -179,7 +217,7 @@ def _event(project: str, package: str, ok: bool, message: str, success: str) -> 
 
 def _upgraded_events(
     project: str, packages: list[OutdatedPackage], verb: str,
-) -> Generator[UpgradeEvent, None, None]:
+) -> Generator[UpgradeEvent]:
     """Yield one ``upgraded`` event per applied package."""
     for pkg in packages:
         yield UpgradeEvent(
@@ -190,7 +228,7 @@ def _upgraded_events(
         )
 
 
-def _apply_node_project(proj_plan: ProjectUpgradePlan) -> Generator[UpgradeEvent, None, None]:
+def _apply_node_project(proj_plan: ProjectUpgradePlan) -> Generator[UpgradeEvent]:
     """Run ``npm update`` when the plan found outdated npm packages."""
     if not proj_plan.safe_packages:
         yield UpgradeEvent(
@@ -223,7 +261,7 @@ def apply_python_project(
     proj_plan: ProjectUpgradePlan,
     cuda_index_url: str | None,
     extra_index_url: str | None,
-) -> Generator[UpgradeEvent, None, None]:
+) -> Generator[UpgradeEvent]:
     """Apply one Python project's vetted candidates, then verify the venv.
 
     Shared by :func:`apply_upgrade_plan` and pipeline step 5.
@@ -232,8 +270,8 @@ def apply_python_project(
     non_torch, torch_safe = _split_torch(proj_plan, cuda_index_url)
 
     if non_torch:
-        ok, msg, rolled_back = apply_batch_with_rollback(
-            p_dir, pinned_specs(non_torch), extra_index_url=extra_index_url,
+        ok, msg, rolled_back = yield from _apply_batch_streaming(
+            proj_plan.name, p_dir, pinned_specs(non_torch), extra_index_url=extra_index_url,
         )
         if ok:
             yield from _upgraded_events(proj_plan.name, non_torch, "Upgraded")
@@ -264,7 +302,7 @@ def apply_python_project(
 def apply_upgrade_plan(
     plan: EcosystemUpgradePlan,
     extra_index_url: str | None = None,
-) -> Generator[UpgradeEvent, None, None]:
+) -> Generator[UpgradeEvent]:
     """Apply the plan bottom-up and yield telemetry events.
 
     Only the vetted candidates are installed, each pinned to the version the

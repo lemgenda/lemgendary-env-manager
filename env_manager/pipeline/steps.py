@@ -139,7 +139,7 @@ def toolchain_audit(run: PipelineRun) -> StepEvents:
 
 def _node_project_events(
     run: PipelineRun, project: ProjectVenvInfo, emit: StepEmitter,
-) -> Generator[PipelineEvent, None, None]:
+) -> Generator[PipelineEvent]:
     p_dir = Path(project.project_dir)
     clean = run.options.clean
     nm_dir = p_dir / "node_modules"
@@ -158,7 +158,7 @@ def _node_project_events(
 
 def _python_project_events(
     run: PipelineRun, project: ProjectVenvInfo, emit: StepEmitter,
-) -> Generator[PipelineEvent, None, None]:
+) -> Generator[PipelineEvent]:
     p_dir = Path(project.project_dir)
     clean = run.options.clean
     if clean and is_same_venv(p_dir / ".venv", run.active_venv):
@@ -280,6 +280,10 @@ def dependency_upgrades(run: PipelineRun) -> StepEvents:
             "success",
             "Central and project manifests synchronized from venvs and node_modules.",
         )
+    yield emit(
+        "success",
+        f"All project dependencies upgraded across all {len(run.projects)} managed project(s).",
+    )
     return StepOutcome(None, "success")
 
 

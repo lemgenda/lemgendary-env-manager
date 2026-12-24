@@ -1,12 +1,12 @@
-fastapi==0.166.0
-uvicorn==0.56.0
+fastapi==0.168.4
+uvicorn==0.58.0
 websockets==17.4
-gradio==6.33.0
+gradio==6.34.0
 onnxruntime-genai==0.20.0
 onnx-ir==1.2.0
 torch==2.15.0
-transformers==5.27.0
+transformers==5.27.1
 ruff==0.17.6
 pyright==1.1.414
-pylint==4.2.0
+pylint==4.2.1
 pytest==9.2.0

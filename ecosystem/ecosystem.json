@@ -132,10 +132,10 @@
     {
       "folder": "lemgendary-docs",
       "display_name": "LemGendary AI Documentation Hub",
-      "kind": "python",
-      "managed": false,
+      "kind": "html/md",
+      "managed": true,
       "validated": true,
-      "upgrade_order": null,
+      "upgrade_order": 6,
       "git_hooked": true,
       "requirements_manifest": null,
       "npm_manifest": null,

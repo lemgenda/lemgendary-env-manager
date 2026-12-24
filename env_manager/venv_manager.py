@@ -389,9 +389,22 @@ def discover_projects(base_dir: Path | None = None) -> list[ProjectVenvInfo]:
     for project in ecosystem().managed_projects():
         p_dir = base_dir / project.folder
         if p_dir.is_dir():
-            describe = _describe_node_project if project.is_node else _describe_python_project
-            discovered.append(describe(project.folder, p_dir))
+            if project.is_docs:
+                discovered.append(_describe_docs_project(project.folder, p_dir))
+            elif project.is_node:
+                discovered.append(_describe_node_project(project.folder, p_dir))
+            else:
+                discovered.append(_describe_python_project(project.folder, p_dir))
     return discovered
+
+
+def _describe_docs_project(name: str, p_dir: Path) -> ProjectVenvInfo:
+    return ProjectVenvInfo(
+        name=name, project_dir=str(p_dir), venv_dir="",
+        python_path=None, is_valid=True, python_version=None,
+        installed_packages_count=0, is_node_project=False,
+        node_modules_present=False, has_npm_manifest=False,
+    )
 
 
 def _describe_python_project(name: str, p_dir: Path) -> ProjectVenvInfo:

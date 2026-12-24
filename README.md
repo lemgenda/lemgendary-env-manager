@@ -380,6 +380,27 @@ duplicate. Run `lem-env validate` to check.
 <!-- markdownlint-disable MD024 -->
 ## Changelog
 
+### [v16.9.106] - 2026-12-23
+
+- **[FEAT] Live Pip Upgrade Streaming, Immediate Manifest Sync & Docs Kind**
+  (`env_manager/upgrade/pip_stream.py`, `env_manager/upgrade/apply.py`,
+  `env_manager/upgrade/torch_cuda.py`, `env_manager/pipeline/upgrades.py`,
+  `env_manager/pipeline/steps.py`, `env_manager/ecosystem.py`,
+  `env_manager/venv_manager.py`, `ecosystem/ecosystem.json`,
+  `requirements/*`, `requirements.txt`, `package.json`)
+  - Added `stream_pip_install()` with `CREATE_NO_WINDOW` to stream `pip
+    install` line-by-line with ASCII progress bars during batch and CUDA torch
+    upgrades without popping console windows on Windows.
+  - Added immediate per-project `requirements.txt`, `package.json`, and SSOT
+    manifest sync, multi-pass unlock re-planning in Step 5 so newly unblocked
+    packages upgrade in the same run, and a final green completion summary in
+    `steps.py`.
+  - Fixed `verify_torch_cuda_runtime()` to surface the last exception line
+    from `stderr` instead of a truncated raw traceback header.
+  - Added `"html/md"` project kind and marked `lemgendary-docs` as a managed
+    documentation project with no venv or package upgrades; synced all
+    ecosystem SSOT manifests.
+
 ### [v16.9.105] - 2026-12-22
 
 - **[FIX] Sidecar Startup Liveness Probe & 120s Cold-Boot Headroom**

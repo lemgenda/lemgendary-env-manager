@@ -11,10 +11,10 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "eslint": "^10.16.0",
-    "html-validate": "^11.28.0",
+    "eslint": "^10.17.0",
+    "html-validate": "^11.30.0",
     "markdownlint-cli": "^0.50.1",
     "pa11y": "^10.0.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }

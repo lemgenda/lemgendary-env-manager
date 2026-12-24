@@ -21,6 +21,7 @@ from env_manager.updater import (
     torch_upgrade_index,
 )
 from env_manager.upgrade.apply import apply_python_project
+from env_manager.upgrade.manifest_sync import sync_manifests_from_venvs
 from env_manager.upgrade.plan import plan_python_project
 from env_manager.venv_manager import ProjectVenvInfo
 
@@ -30,9 +31,13 @@ _log = get_logger(__name__)
 UPGRADE_SUMMARY_SIZE = 5
 """Upgraded packages named in the step summary before "+N more"."""
 
+_MAX_UNLOCK_PASSES = 3
+"""Maximum re-plan passes to pick up packages unblocked by parent upgrades."""
+
 _EVENT_STATUS = {
     "upgraded": "success",
     "verified": "success",
+    "progress": "info",
     "skipped": "info",
     "blocked": "warning",
     "failed": "warning",
@@ -56,15 +61,30 @@ def execute_safe_upgrades(
     """
     upgraded_projects: set[str] = set()
     for p in projects:
+        project_upgraded = False
         if p.has_npm_manifest:
             npm_upgraded = yield from _upgrade_npm_dependencies(p, emit)
             if npm_upgraded:
-                upgraded_projects.add(p.name)
-        if not p.is_node_project:
+                project_upgraded = True
+        if not p.is_node_project and p.venv_dir:
             py_upgraded = yield from _upgrade_python_dependencies(p, hw, emit)
             if py_upgraded:
-                upgraded_projects.add(p.name)
+                project_upgraded = True
+        if project_upgraded:
+            upgraded_projects.add(p.name)
+            yield from _sync_project_manifests(p, emit)
     return upgraded_projects
+
+
+def _sync_project_manifests(
+    p: Any,
+    emit: Emit,
+) -> Generator[PipelineEvent]:
+    """Write ``requirements.txt``, ``package.json``, and SSOT manifests for ``p``."""
+    base_dir = Path(p.project_dir).parent
+    results = sync_manifests_from_venvs(base_dir, project=p.name)
+    for key, (ok, msg) in results.items():
+        yield emit("success" if ok else "warning", f"{key}: {msg}")
 
 
 def _upgrade_npm_dependencies(
@@ -120,6 +140,19 @@ def _summary(name: str, upgraded: list[UpgradeEvent]) -> str:
     return f"{name}: Upgraded {len(upgraded)} package(s) safely [{listed}]."
 
 
+def _emit_blocked(
+    blocked_packages: list[tuple[Any, str]],
+    emit: Emit,
+) -> Generator[PipelineEvent]:
+    """Emit one warning event per blocked candidate."""
+    for pkg, reason in blocked_packages:
+        yield emit(
+            "warning",
+            f"  Blocked: {pkg.name} {pkg.current_version} -> "
+            f"{pkg.latest_version} ({reason})",
+        )
+
+
 def _upgrade_python_dependencies(
     p: Any,
     hw: HardwareProfile,
@@ -137,39 +170,47 @@ def _upgrade_python_dependencies(
         return False
 
     cuda_index_url = torch_upgrade_index(hw)
-    plan = plan_python_project(p, cuda_index_url)
-    if not plan.has_updates:
-        yield emit(
-            "success",
-            f"{p.name} dependencies are up to date ({pkg_count} packages).",
-        )
-        return False
+    any_upgraded = False
+    for pass_idx in range(1, _MAX_UNLOCK_PASSES + 1):
+        plan = plan_python_project(p, cuda_index_url)
+        if not plan.has_updates:
+            if not any_upgraded:
+                yield emit(
+                    "success",
+                    f"{p.name} dependencies are up to date ({pkg_count} packages).",
+                )
+            return any_upgraded
 
-    for pkg, reason in plan.blocked_packages:
-        yield emit(
-            "warning",
-            f"  Blocked: {pkg.name} {pkg.current_version} -> {pkg.latest_version} ({reason})",
-        )
+        if not plan.safe_packages:
+            yield from _emit_blocked(plan.blocked_packages, emit)
+            if not any_upgraded:
+                yield emit(
+                    "info",
+                    f"{p.name}: No unconstrained safe upgrades available"
+                    f" (all {len(plan.blocked_packages)} candidate(s) blocked).",
+                )
+            return any_upgraded
 
-    if not plan.safe_packages:
+        pass_label = "" if pass_idx == 1 else f" (unlock pass {pass_idx})"
         yield emit(
             "info",
-            f"{p.name}: No unconstrained safe upgrades available"
-            f" (all {len(plan.blocked_packages)} candidate(s) blocked).",
+            f"UPGRADING: {p.name}{pass_label} - applying "
+            f"{len(plan.safe_packages)} safe upgrade(s)...",
         )
-        return False
+        upgraded: list[UpgradeEvent] = []
+        for ev in apply_python_project(plan, cuda_index_url, cuda_index_url):
+            if ev.status == "upgraded":
+                upgraded.append(ev)
+            else:
+                yield emit(
+                    _EVENT_STATUS.get(ev.status, "info"),
+                    f"{p.name}: {ev.package}: {ev.message}",
+                )
+        if upgraded:
+            any_upgraded = True
+            yield emit("success", _summary(p.name, upgraded))
+        if not upgraded or not plan.blocked_packages:
+            yield from _emit_blocked(plan.blocked_packages, emit)
+            return any_upgraded
 
-    yield emit(
-        "info",
-        f"UPGRADING: {p.name} - applying {len(plan.safe_packages)} safe upgrade(s)...",
-    )
-    upgraded: list[UpgradeEvent] = []
-    for ev in apply_python_project(plan, cuda_index_url, cuda_index_url):
-        if ev.status == "upgraded":
-            upgraded.append(ev)
-        else:
-            yield emit(_EVENT_STATUS.get(ev.status, "info"),
-                       f"{p.name}: {ev.package}: {ev.message}")
-    if upgraded:
-        yield emit("success", _summary(p.name, upgraded))
-    return bool(upgraded)
+    return any_upgraded

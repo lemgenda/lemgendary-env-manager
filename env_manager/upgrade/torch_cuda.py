@@ -61,7 +61,9 @@ def verify_torch_cuda_runtime(project_dir: Path) -> tuple[bool, str]:
             timeout=60,
         )
         if proc.returncode != 0:
-            return False, (proc.stderr or "torch import failed").strip()[:200]
+            err_lines = [ln.strip() for ln in (proc.stderr or "").splitlines() if ln.strip()]
+            summary = err_lines[-1] if err_lines else "torch import failed"
+            return False, f"torch import failed: {summary[:200]}"
         lines = (proc.stdout or "").strip().splitlines()
         *_, version, cuda_flag = ["?", "?", *lines]
         if cuda_flag == "1":

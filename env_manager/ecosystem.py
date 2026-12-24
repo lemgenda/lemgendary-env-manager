@@ -83,7 +83,7 @@ class Project(_Record):
 
     folder: str
     display_name: str
-    kind: Literal["python", "node", "asset"]
+    kind: Literal["python", "node", "html/md", "asset"]
     managed: bool
     validated: bool
     upgrade_order: int | None
@@ -96,6 +96,11 @@ class Project(_Record):
     def is_node(self) -> bool:
         """True for an npm project."""
         return self.kind == "node"
+
+    @property
+    def is_docs(self) -> bool:
+        """True for a pure HTML/Markdown documentation project (no code/packages)."""
+        return self.kind == "html/md"
 
 
 class PipelineStep(_Record):
@@ -121,7 +126,7 @@ class KaggleAccelerator(_Record):
     machine_shape: str | None
 
     @model_validator(mode="after")
-    def _shape_matches_kind(self) -> "KaggleAccelerator":
+    def _shape_matches_kind(self) -> KaggleAccelerator:
         if (self.kind == "cpu") != (self.machine_shape is None):
             raise ValueError(f"accelerator {self.id}: machine_shape is null exactly for cpu")
         return self
@@ -138,7 +143,7 @@ class KaggleSettings(_Record):
     """Shapes Kaggle no longer offers (compared case-insensitively)."""
 
     @model_validator(mode="after")
-    def _check_accelerators(self) -> "KaggleSettings":
+    def _check_accelerators(self) -> KaggleSettings:
         ids = [a.id for a in self.accelerators]
         if len(set(ids)) != len(ids):
             raise ValueError("kaggle accelerator ids must be unique")
@@ -170,7 +175,7 @@ class Ecosystem(_Record):
     kaggle: KaggleSettings
 
     @model_validator(mode="after")
-    def _check_references(self) -> "Ecosystem":
+    def _check_references(self) -> Ecosystem:
         folders = [p.folder for p in self.projects]
         if len(set(folders)) != len(folders):
             raise ValueError("project folders must be unique")
