@@ -380,6 +380,16 @@ duplicate. Run `lem-env validate` to check.
 <!-- markdownlint-disable MD024 -->
 ## Changelog
 
+### [v16.9.107] - 2026-12-26
+
+- **[FEAT] Whitepaper Chart Generator (`tools/generate_whitepaper_charts.py`)**
+  - **What:** Added `tools/generate_whitepaper_charts.py` supporting
+    `--model <key>` and `--all` to render dark-themed, polarity-split `_vN.png`
+    charts from `metrics.csv`, `history.csv`, and `head_metrics.csv` into
+    `LemGendaryModels/<model>/visualizations/`.
+  - **Why:** Automates 100%-epoch whitepaper chart generation across single-
+    and multi-headed models without modifying source CSVs.
+
 ### [v16.9.106] - 2026-12-23
 
 - **[FEAT] Live Pip Upgrade Streaming, Immediate Manifest Sync & Docs Kind**
